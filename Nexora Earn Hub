@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora Earn Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src='//libtl.com/sdk.js' data-zone='11625846' data-sdk='show_11625846'></script>
+    <style>
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen font-sans antialiased pb-24 select-none">
+
+    <!-- Top Bar -->
+    <div class="sticky top-0 z-40 glass px-5 py-4 flex justify-between items-center border-b border-slate-800">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center font-bold text-slate-900 shadow-lg">N</div>
+            <div>
+                <h1 class="text-base font-bold text-amber-400 leading-tight">Nexora Earn Hub</h1>
+                <p id="user-name" class="text-xs text-slate-400">Guest User</p>
+            </div>
+        </div>
+        <div class="bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-amber-500/30 flex items-center gap-2 shadow-inner">
+            <span class="text-amber-400 text-sm">⭐</span>
+            <span id="star-count" class="font-extrabold text-amber-300 text-sm">0</span>
+        </div>
+    </div>
+
+    <!-- MAIN HOME TAB -->
+    <div id="tab-home" class="p-4 space-y-4">
+        
+        <!-- Game Banner -->
+        <div class="relative overflow-hidden rounded-3xl gold-gradient p-5 shadow-2xl text-slate-950">
+            <div class="relative z-10">
+                <span class="bg-slate-950/20 text-slate-950 text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">Daily Limit: 15 Plays</span>
+                <h2 class="text-2xl font-black mt-2">Fruit Catcher</h2>
+                <p class="text-xs font-medium text-slate-900/80 mt-1 max-w-[200px]">Catch fruits, score targets & claim 10-12 Stars every level!</p>
+                <button onclick="playFruitGame()" class="mt-4 bg-slate-950 text-amber-400 font-bold text-sm px-6 py-3 rounded-2xl shadow-lg active:scale-95 transition">Play & Earn</button>
+            </div>
+            <div class="absolute -right-4 -bottom-4 text-7xl opacity-20">🍉</div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="grid grid-cols-2 gap-3">
+            <div onclick="watchMonetagAd()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-2xl">📺</div>
+                <span class="text-xs font-bold text-slate-200">Watch Video</span>
+            </div>
+            <div onclick="claimDailyBonus()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-2xl">🎁</div>
+                <span class="text-xs font-bold text-slate-200">Daily Bonus</span>
+            </div>
+            <div onclick="openCPX()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
+                <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-2xl">📋</div>
+                <span class="text-xs font-bold text-slate-200">CPX Surveys</span>
+            </div>
+            <div onclick="openPromoModal()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
+                <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-2xl">🏷️</div>
+                <span class="text-xs font-bold text-slate-200">Promo Code</span>
+            </div>
+        </div>
+
+        <!-- Refer Section -->
+        <div class="glass p-4 rounded-2xl flex items-center justify-between">
+            <div>
+                <h3 class="text-sm font-bold text-slate-100">Invite Friends</h3>
+                <p class="text-xs text-slate-400">Earn 150 Stars per valid referral</p>
+            </div>
+            <button onclick="copyReferLink()" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-xs px-4 py-2.5 rounded-xl active:scale-95 transition">Copy Link</button>
+        </div>
+
+        <!-- Secret Admin Panel -->
+        <div id="admin-panel-btn" class="hidden pt-2">
+            <button onclick="openAdminModal()" class="w-full bg-red-600/20 border border-red-500/50 text-red-400 font-bold text-sm py-3 rounded-2xl">⚙️ Open Admin Control</button>
+        </div>
+    </div>
+
+    <!-- WALLET / REDEEM TAB -->
+    <div id="tab-wallet" class="p-4 space-y-4 hidden">
+        <div class="glass p-5 rounded-3xl text-center space-y-2">
+            <p class="text-xs text-slate-400">Total Redeemable Balance</p>
+            <h2 class="text-3xl font-black text-amber-400"><span id="wallet-stars">0</span> <span class="text-base font-medium text-slate-300">Stars</span></h2>
+            <p class="text-xs text-emerald-400 font-semibold">1,500 Stars = ₹10 INR</p>
+        </div>
+
+        <div class="space-y-3">
+            <h3 class="text-sm font-bold text-slate-300 px-1">Select Payment Method</h3>
+            
+            <!-- UPI Redeem -->
+            <div onclick="selectRedeem('UPI')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800 hover:border-amber-500/50 transition">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">📱</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-100">UPI Transfer</h4>
+                        <p class="text-[11px] text-slate-400">Min: ₹10 (1500 Stars) - Max: ₹100</p>
+                    </div>
+                </div>
+                <span class="text-slate-500 font-bold text-lg">›</span>
+            </div>
+
+            <!-- Google Play Redeem -->
+            <div onclick="selectRedeem('GooglePlay')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800 hover:border-amber-500/50 transition">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🎮</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-100">Google Play Redeem Code</h4>
+                        <p class="text-[11px] text-slate-400">Min: ₹10 (1500 Stars) - Max: ₹100</p>
+                    </div>
+                </div>
+                <span class="text-slate-500 font-bold text-lg">›</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="fixed bottom-0 left-0 right-0 glass border-t border-slate-800 px-6 py-3 flex justify-around items-center z-40">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-amber-400">
+            <span class="text-xl">🏠</span>
+            <span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="text-xl">👛</span>
+            <span class="text-[10px] font-bold">Wallet</span>
+        </button>
+    </div>
+
+    <!-- MANDATORY TELEGRAM CHANNEL JOIN POPUP -->
+    <div id="channel-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-6 rounded-3xl text-center space-y-4 border border-amber-500/20">
+            <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg">🚀</div>
+            <h3 class="text-lg font-bold text-slate-100">Join Official Channel</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Daily promo codes, updates aur payment proofs ke liye official channel join karein!</p>
+            <a href="https://t.me/NexoraInfotechOfficial" target="_blank" onclick="markChannelJoined()" class="block w-full gold-gradient text-slate-950 font-bold text-sm py-3 rounded-2xl shadow-lg">Join Channel Now</a>
+            <button onclick="closeChannelModal()" class="text-xs text-slate-500 font-semibold underline">Later / Skip</button>
+        </div>
+    </div>
+
+    <!-- APP LOGIC -->
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const ADMIN_CHAT_ID = "8654712728";
+        const BOT_USERNAME = "NexoraEarnHub_bot";
+        const userData = tg.initDataUnsafe?.user;
+
+        let stars = 0;
+
+        // Initialize User Data
+        if (userData) {
+            document.getElementById('user-name').innerText = userData.first_name || userData.username;
+            if (String(userData.id) === ADMIN_CHAT_ID) {
+                document.getElementById('admin-panel-btn').classList.remove('hidden');
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            if (tab === 'home') {
+                document.getElementById('tab-home').classList.remove('hidden');
+                document.getElementById('tab-wallet').classList.add('hidden');
+                document.getElementById('nav-home').className = "flex flex-col items-center gap-1 text-amber-400";
+                document.getElementById('nav-wallet').className = "flex flex-col items-center gap-1 text-slate-500";
+            } else {
+                document.getElementById('tab-home').classList.add('hidden');
+                document.getElementById('tab-wallet').classList.remove('hidden');
+                document.getElementById('nav-home').className = "flex flex-col items-center gap-1 text-slate-500";
+                document.getElementById('nav-wallet').className = "flex flex-col items-center gap-1 text-amber-400";
+            }
+        }
+
+        // Channel Popup Close Logic
+        function closeChannelModal() {
+            document.getElementById('channel-modal').classList.add('hidden');
+        }
+        function markChannelJoined() {
+            localStorage.setItem('joined_channel', 'true');
+            closeChannelModal();
+        }
+
+        // Refer Link Generator
+        function copyReferLink() {
+            const uid = userData ? userData.id : '123456';
+            const link = `https://t.me/${BOT_USERNAME}?start=${uid}`;
+            navigator.clipboard.writeText(link);
+            alert("Referral link copied!\n\n" + link);
+        }
+
+        // Monetag Ad Handler
+        function watchMonetagAd() {
+            if (typeof show_11625846 === 'function') {
+                show_11625846('pop').then(() => {
+                    alert("Ad Watched! Reward added.");
+                }).catch(() => {
+                    window.open("https://omg10.com/4/11379365", "_blank");
+                });
+            } else {
+                window.open("https://omg10.com/4/11379365", "_blank");
+            }
+        }
+
+        function playFruitGame() {
+            alert("Opening Fruit Catcher Game...");
+        }
+
+        function selectRedeem(method) {
+            alert("Minimum Redeem: 1,500 Stars (₹10). Your details will be processed by Admin.");
+        }
+    </script>
+</body>
+</html>
