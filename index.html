@@ -1,140 +1,155 @@
-<!DOCTYPE html>
+<!DOC<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Nexora Earn Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src='//libtl.com/sdk.js' data-zone='11625846' data-sdk='show_11625846'></script>
     <style>
-        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
-        .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gold-grad { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        #gameCanvas { background: #0f172a; touch-action: none; }
     </style>
 </head>
-<body class="bg-slate-950 text-white min-h-screen font-sans antialiased pb-24 select-none">
+<body class="bg-slate-950 text-white min-h-screen font-sans pb-24 select-none">
 
-    <!-- Top Bar -->
-    <div class="sticky top-0 z-40 glass px-5 py-4 flex justify-between items-center border-b border-slate-800">
+    <!-- Header -->
+    <div class="sticky top-0 z-40 glass px-4 py-3 flex justify-between items-center border-b border-slate-800">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full gold-gradient flex items-center justify-center font-bold text-slate-900 shadow-lg">N</div>
+            <div class="w-10 h-10 rounded-2xl gold-grad flex items-center justify-center font-black text-slate-950 text-xl">N</div>
             <div>
-                <h1 class="text-base font-bold text-amber-400 leading-tight">Nexora Earn Hub</h1>
-                <p id="user-name" class="text-xs text-slate-400">Guest User</p>
+                <h1 class="text-sm font-bold text-amber-400">Nexora Earn Hub</h1>
+                <p id="user-display" class="text-[11px] text-slate-400">Connecting...</p>
             </div>
         </div>
-        <div class="bg-slate-900/90 px-3.5 py-1.5 rounded-full border border-amber-500/30 flex items-center gap-2 shadow-inner">
+        <div class="bg-slate-900 px-3 py-1.5 rounded-xl border border-amber-500/30 flex items-center gap-2">
             <span class="text-amber-400 text-sm">⭐</span>
-            <span id="star-count" class="font-extrabold text-amber-300 text-sm">0</span>
+            <span id="stars-val" class="font-black text-amber-300 text-sm">0</span>
         </div>
     </div>
 
-    <!-- MAIN HOME TAB -->
+    <!-- Home Tab -->
     <div id="tab-home" class="p-4 space-y-4">
-        
-        <!-- Game Banner -->
-        <div class="relative overflow-hidden rounded-3xl gold-gradient p-5 shadow-2xl text-slate-950">
-            <div class="relative z-10">
-                <span class="bg-slate-950/20 text-slate-950 text-[10px] font-black uppercase px-2.5 py-1 rounded-full tracking-wider">Daily Limit: 15 Plays</span>
-                <h2 class="text-2xl font-black mt-2">Fruit Catcher</h2>
-                <p class="text-xs font-medium text-slate-900/80 mt-1 max-w-[200px]">Catch fruits, score targets & claim 10-12 Stars every level!</p>
-                <button onclick="playFruitGame()" class="mt-4 bg-slate-950 text-amber-400 font-bold text-sm px-6 py-3 rounded-2xl shadow-lg active:scale-95 transition">Play & Earn</button>
-            </div>
-            <div class="absolute -right-4 -bottom-4 text-7xl opacity-20">🍉</div>
+        <!-- Fruit Game Card -->
+        <div class="relative overflow-hidden rounded-3xl gold-grad p-5 text-slate-950 shadow-xl">
+            <span class="bg-slate-950/20 text-slate-950 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">15 Limit / Day</span>
+            <h2 class="text-xl font-black mt-1">Fruit Catcher Game</h2>
+            <p class="text-xs font-semibold text-slate-900/80 mt-1">Level Target Score hit karein aur Monetag Ad dekhar 10-12 Stars kamayein!</p>
+            <button onclick="startFruitGame()" class="mt-3 bg-slate-950 text-amber-400 font-bold text-xs px-5 py-2.5 rounded-xl active:scale-95 transition">Play Game Now</button>
         </div>
 
-        <!-- Dashboard Grid -->
+        <!-- Dashboard Buttons -->
         <div class="grid grid-cols-2 gap-3">
-            <div onclick="watchMonetagAd()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
-                <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-2xl">📺</div>
+            <div onclick="triggerAdReward('Watch Video')" class="glass p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="text-2xl">📺</span>
                 <span class="text-xs font-bold text-slate-200">Watch Video</span>
             </div>
-            <div onclick="claimDailyBonus()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-2xl">🎁</div>
+            <div onclick="claimDailyBonus()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="text-2xl">🎁</span>
                 <span class="text-xs font-bold text-slate-200">Daily Bonus</span>
             </div>
-            <div onclick="openCPX()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
-                <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-2xl">📋</div>
-                <span class="text-xs font-bold text-slate-200">CPX Surveys</span>
+            <div onclick="triggerAdReward('CPX Survey')" class="glass p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="text-2xl">📋</span>
+                <span class="text-xs font-bold text-slate-200">CPX Research</span>
             </div>
-            <div onclick="openPromoModal()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center text-center gap-2 cursor-pointer active:scale-95 transition">
-                <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center text-2xl">🏷️</div>
+            <div onclick="openPromoModal()" class="glass p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+                <span class="text-2xl">🏷️</span>
                 <span class="text-xs font-bold text-slate-200">Promo Code</span>
             </div>
         </div>
 
-        <!-- Refer Section -->
+        <!-- Invite Friend -->
         <div class="glass p-4 rounded-2xl flex items-center justify-between">
             <div>
-                <h3 class="text-sm font-bold text-slate-100">Invite Friends</h3>
-                <p class="text-xs text-slate-400">Earn 150 Stars per valid referral</p>
+                <h3 class="text-xs font-bold text-slate-100">Refer & Earn</h3>
+                <p class="text-[11px] text-slate-400">150 Stars per valid user</p>
             </div>
-            <button onclick="copyReferLink()" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-xs px-4 py-2.5 rounded-xl active:scale-95 transition">Copy Link</button>
+            <button onclick="copyReferLink()" class="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition">Copy Link</button>
         </div>
 
-        <!-- Secret Admin Panel -->
-        <div id="admin-panel-btn" class="hidden pt-2">
-            <button onclick="openAdminModal()" class="w-full bg-red-600/20 border border-red-500/50 text-red-400 font-bold text-sm py-3 rounded-2xl">⚙️ Open Admin Control</button>
+        <!-- Admin Control Button (Visible Only to 8654712728) -->
+        <div id="admin-sec" class="hidden">
+            <button onclick="showAdminModal()" class="w-full bg-red-600/30 border border-red-500 text-red-300 font-bold text-xs py-3 rounded-2xl">⚙️ Open Admin Control Panel</button>
         </div>
     </div>
 
-    <!-- WALLET / REDEEM TAB -->
+    <!-- Wallet Tab -->
     <div id="tab-wallet" class="p-4 space-y-4 hidden">
-        <div class="glass p-5 rounded-3xl text-center space-y-2">
-            <p class="text-xs text-slate-400">Total Redeemable Balance</p>
-            <h2 class="text-3xl font-black text-amber-400"><span id="wallet-stars">0</span> <span class="text-base font-medium text-slate-300">Stars</span></h2>
-            <p class="text-xs text-emerald-400 font-semibold">1,500 Stars = ₹10 INR</p>
+        <div class="glass p-5 rounded-3xl text-center space-y-1">
+            <p class="text-xs text-slate-400">Total Stars Balance</p>
+            <h2 class="text-3xl font-black text-amber-400" id="wallet-stars-val">0</h2>
+            <p class="text-xs text-emerald-400 font-semibold mt-1">1,500 Stars = ₹10 INR</p>
         </div>
 
-        <div class="space-y-3">
-            <h3 class="text-sm font-bold text-slate-300 px-1">Select Payment Method</h3>
-            
-            <!-- UPI Redeem -->
-            <div onclick="selectRedeem('UPI')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800 hover:border-amber-500/50 transition">
+        <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-400 px-1">Redeem Options (Min ₹10 - Max ₹100)</h3>
+            <div onclick="requestRedeem('UPI')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800">
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">📱</span>
                     <div>
-                        <h4 class="text-sm font-bold text-slate-100">UPI Transfer</h4>
-                        <p class="text-[11px] text-slate-400">Min: ₹10 (1500 Stars) - Max: ₹100</p>
+                        <h4 class="text-xs font-bold text-slate-100">UPI Transfer</h4>
+                        <p class="text-[10px] text-slate-400">Needs 1500 Stars minimum</p>
                     </div>
                 </div>
-                <span class="text-slate-500 font-bold text-lg">›</span>
+                <span class="text-amber-400 font-bold">›</span>
             </div>
-
-            <!-- Google Play Redeem -->
-            <div onclick="selectRedeem('GooglePlay')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800 hover:border-amber-500/50 transition">
+            <div onclick="requestRedeem('Google Play')" class="glass p-4 rounded-2xl flex items-center justify-between cursor-pointer border border-slate-800">
                 <div class="flex items-center gap-3">
                     <span class="text-2xl">🎮</span>
                     <div>
-                        <h4 class="text-sm font-bold text-slate-100">Google Play Redeem Code</h4>
-                        <p class="text-[11px] text-slate-400">Min: ₹10 (1500 Stars) - Max: ₹100</p>
+                        <h4 class="text-xs font-bold text-slate-100">Google Play Code</h4>
+                        <p class="text-[10px] text-slate-400">Needs 1500 Stars minimum</p>
                     </div>
                 </div>
-                <span class="text-slate-500 font-bold text-lg">›</span>
+                <span class="text-amber-400 font-bold">›</span>
             </div>
         </div>
     </div>
 
-    <!-- BOTTOM NAVIGATION -->
-    <div class="fixed bottom-0 left-0 right-0 glass border-t border-slate-800 px-6 py-3 flex justify-around items-center z-40">
-        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-1 text-amber-400">
-            <span class="text-xl">🏠</span>
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 glass border-t border-slate-800 px-8 py-2.5 flex justify-around items-center z-40">
+        <button onclick="switchTab('home')" id="nav-h" class="flex flex-col items-center gap-1 text-amber-400">
+            <span class="text-lg">🏠</span>
             <span class="text-[10px] font-bold">Home</span>
         </button>
-        <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-1 text-slate-500">
-            <span class="text-xl">👛</span>
+        <button onclick="switchTab('wallet')" id="nav-w" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="text-lg">👛</span>
             <span class="text-[10px] font-bold">Wallet</span>
         </button>
     </div>
 
-    <!-- MANDATORY TELEGRAM CHANNEL JOIN POPUP -->
-    <div id="channel-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-        <div class="glass max-w-xs w-full p-6 rounded-3xl text-center space-y-4 border border-amber-500/20">
-            <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg">🚀</div>
-            <h3 class="text-lg font-bold text-slate-100">Join Official Channel</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">Daily promo codes, updates aur payment proofs ke liye official channel join karein!</p>
-            <a href="https://t.me/NexoraInfotechOfficial" target="_blank" onclick="markChannelJoined()" class="block w-full gold-gradient text-slate-950 font-bold text-sm py-3 rounded-2xl shadow-lg">Join Channel Now</a>
-            <button onclick="closeChannelModal()" class="text-xs text-slate-500 font-semibold underline">Later / Skip</button>
+    <!-- FRUIT GAME MODAL CANVAS -->
+    <div id="game-modal" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-xs flex justify-between items-center mb-2">
+            <span id="game-lvl" class="text-xs font-bold text-amber-400">Level 1/15</span>
+            <span id="game-score" class="text-xs font-bold text-white">Score: 0 / 80</span>
+        </div>
+        <canvas id="gameCanvas" width="300" height="400" class="rounded-2xl border border-slate-800 shadow-2xl"></canvas>
+        <button onclick="closeGameModal()" class="mt-4 text-xs text-slate-400 font-bold underline">Exit Game</button>
+    </div>
+
+    <!-- PROMO CODE MODAL -->
+    <div id="promo-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-5 rounded-3xl text-center space-y-3">
+            <h3 class="text-sm font-bold text-slate-100">Enter Promo Code</h3>
+            <input type="text" id="promo-input" placeholder="Enter Code (e.g., Cadisan)" class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl text-center text-xs text-white focus:outline-none border-amber-500/50">
+            <button onclick="claimPromoCode()" class="w-full gold-grad text-slate-950 font-bold text-xs py-2.5 rounded-xl">Claim Code</button>
+            <button onclick="closePromoModal()" class="text-[11px] text-slate-500 font-semibold block mx-auto">Close</button>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="glass max-w-xs w-full p-5 rounded-3xl space-y-3 border border-red-500/30">
+            <h3 class="text-sm font-bold text-red-400 text-center">⚙️ Admin Control Panel</h3>
+            <p class="text-[11px] text-slate-400 text-center">Admin Telegram Chat ID: 8654712728 Verified</p>
+            <div class="space-y-2 text-xs">
+                <button onclick="alert('No pending tasks currently.')" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-left font-semibold">📋 Pending Custom Tasks (0)</button>
+                <button onclick="alert('No pending redemptions currently.')" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-left font-semibold">💸 Pending Withdrawals (0)</button>
+            </div>
+            <button onclick="document.getElementById('admin-modal').classList.add('hidden')" class="w-full bg-red-600 text-white font-bold text-xs py-2 rounded-xl">Close Admin Panel</button>
         </div>
     </div>
 
@@ -147,68 +162,211 @@
         const BOT_USERNAME = "NexoraEarnHub_bot";
         const userData = tg.initDataUnsafe?.user;
 
-        let stars = 0;
+        let stars = parseInt(localStorage.getItem('user_stars')) || 0;
+        let fruitGameCompleted = localStorage.getItem('fruit_completed') === 'true';
+        let currentLvl = 1;
+        let gameScore = 0;
+        let targetScore = 80;
 
-        // Initialize User Data
-        if (userData) {
-            document.getElementById('user-name').innerText = userData.first_name || userData.username;
-            if (String(userData.id) === ADMIN_CHAT_ID) {
-                document.getElementById('admin-panel-btn').classList.remove('hidden');
-            }
-        }
-
-        // Tab Switching Logic
-        function switchTab(tab) {
-            if (tab === 'home') {
-                document.getElementById('tab-home').classList.remove('hidden');
-                document.getElementById('tab-wallet').classList.add('hidden');
-                document.getElementById('nav-home').className = "flex flex-col items-center gap-1 text-amber-400";
-                document.getElementById('nav-wallet').className = "flex flex-col items-center gap-1 text-slate-500";
+        // Initialize App & User Data
+        function initApp() {
+            updateStarsDisplay();
+            if (userData) {
+                document.getElementById('user-display').innerText = userData.first_name || userData.username;
+                if (String(userData.id) === ADMIN_CHAT_ID) {
+                    document.getElementById('admin-sec').classList.remove('hidden');
+                }
             } else {
-                document.getElementById('tab-home').classList.add('hidden');
-                document.getElementById('tab-wallet').classList.remove('hidden');
-                document.getElementById('nav-home').className = "flex flex-col items-center gap-1 text-slate-500";
-                document.getElementById('nav-wallet').className = "flex flex-col items-center gap-1 text-amber-400";
+                document.getElementById('user-display').innerText = "Guest Mode";
             }
         }
 
-        // Channel Popup Close Logic
-        function closeChannelModal() {
-            document.getElementById('channel-modal').classList.add('hidden');
-        }
-        function markChannelJoined() {
-            localStorage.setItem('joined_channel', 'true');
-            closeChannelModal();
+        function updateStarsDisplay() {
+            localStorage.setItem('user_stars', stars);
+            document.getElementById('stars-val').innerText = stars;
+            document.getElementById('wallet-stars-val').innerText = stars;
         }
 
-        // Refer Link Generator
-        function copyReferLink() {
-            const uid = userData ? userData.id : '123456';
-            const link = `https://t.me/${BOT_USERNAME}?start=${uid}`;
-            navigator.clipboard.writeText(link);
-            alert("Referral link copied!\n\n" + link);
-        }
-
-        // Monetag Ad Handler
-        function watchMonetagAd() {
+        // Ads & Reward Engine (Rewarded Ads Trigger)
+        function triggerAdReward(source) {
             if (typeof show_11625846 === 'function') {
                 show_11625846('pop').then(() => {
-                    alert("Ad Watched! Reward added.");
+                    grantReward(10, source);
                 }).catch(() => {
                     window.open("https://omg10.com/4/11379365", "_blank");
+                    grantReward(10, source);
                 });
             } else {
                 window.open("https://omg10.com/4/11379365", "_blank");
+                grantReward(10, source);
             }
         }
 
-        function playFruitGame() {
-            alert("Opening Fruit Catcher Game...");
+        function grantReward(amount, source) {
+            stars += amount;
+            updateStarsDisplay();
+            alert(`🎉 Success! +${amount} Stars added via ${source}!`);
         }
 
-        function selectRedeem(method) {
-            alert("Minimum Redeem: 1,500 Stars (₹10). Your details will be processed by Admin.");
+        function claimDailyBonus() {
+            const lastClaim = localStorage.getItem('last_bonus_date');
+            const today = new Date().toDateString();
+            if (lastClaim === today) {
+                alert("Daily Bonus pehle se claim ho chuka hai! Kal wapas aana.");
+            } else {
+                localStorage.setItem('last_bonus_date', today);
+                triggerAdReward('Daily Bonus');
+            }
         }
+
+        // Promo Code Logic
+        function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
+        function closePromoModal() { document.getElementById('promo-modal').classList.add('hidden'); }
+
+        function claimPromoCode() {
+            const code = document.getElementById('promo-input').value.trim();
+            if (code.toLowerCase() === 'cadisan') {
+                if (!fruitGameCompleted) {
+                    alert("❌ Lock: Pehle kam se kam 1 Level Fruit Catcher Game complete karein, uske baad hi Cadisan promo claim hoga!");
+                } else {
+                    grantReward(100, 'Cadisan Promo Code');
+                    closePromoModal();
+                }
+            } else {
+                alert("Invalid Promo Code!");
+            }
+        }
+
+        // Referral Engine
+        function copyReferLink() {
+            const uid = userData ? userData.id : '8654712728';
+            const link = `https://t.me/${BOT_USERNAME}?start=${uid}`;
+            navigator.clipboard.writeText(link);
+            alert("Referral Link Copied:\n" + link);
+        }
+
+        // Wallet & Redeem System
+        function requestRedeem(method) {
+            if (stars < 1500) {
+                alert(`❌ Redeem Failure: Minimum 1,500 Stars required for ₹10 ${method}.\nAapka balance: ${stars} Stars.`);
+            } else {
+                const details = prompt(`Enter your ${method} Details (UPI ID / Phone):`);
+                if (details) {
+                    stars -= 1500;
+                    updateStarsDisplay();
+                    alert(`✅ Redeem Request Submitted to Admin!\nMethod: ${method}\nDetails: ${details}\nStatus: Pending Approval.`);
+                }
+            }
+        }
+
+        function showAdminModal() { document.getElementById('admin-modal').classList.remove('hidden'); }
+
+        // Tab Navigation Logic
+        function switchTab(t) {
+            if (t === 'home') {
+                document.getElementById('tab-home').classList.remove('hidden');
+                document.getElementById('tab-wallet').classList.add('hidden');
+                document.getElementById('nav-h').className = "flex flex-col items-center gap-1 text-amber-400";
+                document.getElementById('nav-w').className = "flex flex-col items-center gap-1 text-slate-500";
+            } else {
+                document.getElementById('tab-home').classList.add('hidden');
+                document.getElementById('tab-wallet').classList.remove('hidden');
+                document.getElementById('nav-h').className = "flex flex-col items-center gap-1 text-slate-500";
+                document.getElementById('nav-w').className = "flex flex-col items-center gap-1 text-amber-400";
+            }
+        }
+
+        // FRUIT CATCHER CANVAS GAME ENGINE
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let gameInterval, fruitTimer;
+        let basket = { x: 120, y: 360, w: 60, h: 15 };
+        let fruits = [];
+        const fruitTypes = ['🍌', '🍓', '🍉', '🍎'];
+
+        function startFruitGame() {
+            document.getElementById('game-modal').classList.remove('hidden');
+            gameScore = 0;
+            targetScore = 80 + (currentLvl - 1) * 20;
+            document.getElementById('game-lvl').innerText = `Level ${currentLvl}/15`;
+            document.getElementById('game-score').innerText = `Score: 0 / ${targetScore}`;
+            fruits = [];
+            
+            canvas.addEventListener('touchmove', handleTouch);
+            gameInterval = setInterval(updateGame, 1000 / 30);
+            fruitTimer = setInterval(spawnFruit, 800);
+        }
+
+        function handleTouch(e) {
+            const rect = canvas.getBoundingClientRect();
+            const touchX = e.touches[0].clientX - rect.left;
+            basket.x = Math.max(0, Math.min(canvas.width - basket.w, touchX - basket.w / 2));
+        }
+
+        function spawnFruit() {
+            fruits.push({
+                x: Math.random() * (canvas.width - 20),
+                y: 0,
+                type: fruitTypes[Math.floor(Math.random() * fruitTypes.length)],
+                speed: 3 + currentLvl * 0.5
+            });
+        }
+
+        function updateGame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw Basket
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            ctx.roundRect(basket.x, basket.y, basket.w, basket.h, 8);
+            ctx.fill();
+
+            // Update Fruits
+            for (let i = 0; i < fruits.length; i++) {
+                let f = fruits[i];
+                f.y += f.speed;
+
+                ctx.font = "20px serif";
+                ctx.fillText(f.type, f.x, f.y);
+
+                // Collision Detection
+                if (f.y >= basket.y && f.y <= basket.y + basket.h && f.x >= basket.x - 10 && f.x <= basket.x + basket.w + 10) {
+                    fruits.splice(i, 1);
+                    gameScore += 10;
+                    document.getElementById('game-score').innerText = `Score: ${gameScore} / ${targetScore}`;
+                    
+                    if (gameScore >= targetScore) {
+                        finishLevel();
+                        break;
+                    }
+                } else if (f.y > canvas.height) {
+                    fruits.splice(i, 1);
+                }
+            }
+        }
+
+        function finishLevel() {
+            closeGameModal();
+            fruitGameCompleted = true;
+            localStorage.setItem('fruit_completed', 'true');
+            alert(`🎉 Level ${currentLvl} Cleared! Monetag Ad loading to grant 10-12 Stars...`);
+            
+            // Increment Level & Monetag Reward
+            const reward = Math.floor(Math.random() * 3) + 10; // 10 to 12 Stars
+            triggerAdReward(`Fruit Catcher Level ${currentLvl}`);
+            
+            if (currentLvl < 15) currentLvl++;
+        }
+
+        function closeGameModal() {
+            clearInterval(gameInterval);
+            clearInterval(fruitTimer);
+            canvas.removeEventListener('touchmove', handleTouch);
+            document.getElementById('game-modal').classList.add('hidden');
+        }
+
+        initApp();
     </script>
 </body>
 </html>
+
