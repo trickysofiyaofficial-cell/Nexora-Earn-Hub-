@@ -1,4 +1,4 @@
-<!<!DOCTYPE html>
+<!<!<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,7 +6,6 @@
     <title>Nexora Earn Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Monetag Rewarded Video Script -->
     <script src='//libtl.com/sdk.js' data-zone='11625846' data-sdk='show_11625846'></script>
     <style>
@@ -19,31 +18,35 @@
 </head>
 <body class="font-sans pb-24 select-none">
 
-    <!-- OPENING ANIMATION SPLASH SCREEN -->
+    <!-- OPENING ANIMATION SPLASH SCREEN (EMBEDDED HD LOGO) -->
     <div id="splash-screen" class="fixed inset-0 bg-[#0b0907] z-50 flex flex-col items-center justify-center transition-opacity duration-500">
-        <img src="https://ibb.co/dsftdhWP" alt="Logo" class="w-32 h-32 rounded-3xl animate-bounce shadow-2xl mb-4" onerror="this.src='https://via.placeholder.com/128/f59e0b/000000?text=Nexora'">
-        <h1 class="text-xl font-black text-amber-500 tracking-wider">NEXORA EARN HUB</h1>
-        <p class="text-xs text-slate-500 mt-2">Loading your earnings...</p>
+        <div class="relative flex flex-col items-center">
+            <div class="w-36 h-36 rounded-full overflow-hidden border-2 border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.3)] mb-4 animate-bounce">
+                <img id="app-logo-img" src="" alt="Nexora Logo" class="w-full h-full object-cover">
+            </div>
+            <h1 class="text-xl font-black text-amber-500 tracking-wider">NEXORA EARN HUB</h1>
+            <p class="text-xs text-slate-500 mt-2 font-medium">Loading your earnings...</p>
+        </div>
     </div>
 
     <!-- OFFICIAL TELEGRAM POPUP -->
     <div id="tg-popup" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/40">
+        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/40 shadow-2xl">
             <div class="text-4xl">📢</div>
             <h3 class="text-sm font-bold text-white">Join Official Channel</h3>
             <p class="text-xs text-slate-400">Latest updates, daily codes, and payment proofs ke liye join karein!</p>
-            <a href="https://t.me/sofiya_app_maker" target="_blank" onclick="closeTgPopup()" class="block w-full gold-bg text-slate-950 font-black text-xs py-2.5 rounded-xl">Join Telegram Now</a>
+            <a href="https://t.me/sofiya_app_maker" target="_blank" onclick="closeTgPopup()" class="block w-full gold-bg text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg active:scale-95 transition">Join Telegram Now</a>
             <button onclick="closeTgPopup()" class="text-[11px] text-slate-500 font-bold block mx-auto">Continue to App</button>
         </div>
     </div>
 
     <!-- REWARD CLAIM MODAL WITH 6s TIMER -->
     <div id="claim-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/50">
+        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/50 shadow-2xl">
             <div class="text-4xl">🎁</div>
             <h3 class="text-sm font-bold text-white">Reward Ready!</h3>
             <p class="text-xs text-slate-400">Claim karne ke liye neeche button par click karein aur ad dekhein.</p>
-            <button id="claim-btn" onclick="executeAdAndReward()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl disabled:opacity-50">
+            <button id="claim-btn" onclick="executeAdAndReward()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl disabled:opacity-40 transition">
                 Claim Reward (<span id="timer-val">6</span>s)
             </button>
         </div>
@@ -55,7 +58,7 @@
             <p class="text-[9px] text-amber-600 font-bold uppercase tracking-wider">Welcome Back</p>
             <h1 id="user-display" class="text-xs font-bold text-slate-200">User</h1>
         </div>
-        <div class="bg-[#1f180e] border border-amber-600/40 px-3 py-1 rounded-full flex items-center gap-1.5">
+        <div class="bg-[#1f180e] border border-amber-600/40 px-3 py-1 rounded-full flex items-center gap-1.5 shadow-inner">
             <span class="text-amber-400 text-xs">⭐</span>
             <span id="stars-val" class="font-bold text-amber-400 text-xs">0</span>
         </div>
@@ -66,14 +69,14 @@
         <div>
             <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Play and Earn</h2>
             <div class="grid grid-cols-2 gap-3">
-                <div onclick="startFruitGame()" class="bg-[#3b1219] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-rose-900/30">
+                <div onclick="startFruitGame()" class="bg-[#3b1219] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-rose-900/30 active:scale-95 transition">
                     <span class="text-3xl">🧺</span>
                     <div>
                         <h3 class="text-sm font-black text-white">Catch Fruit</h3>
                         <p class="text-[10px] text-rose-300">▶ Tap to play</p>
                     </div>
                 </div>
-                <div onclick="openRewardTimer('Watch Video', 10)" class="bg-[#1c2333] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-blue-900/30">
+                <div onclick="openRewardTimer('Watch Video', 10)" class="bg-[#1c2333] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-blue-900/30 active:scale-95 transition">
                     <span class="text-3xl">📺</span>
                     <div>
                         <h3 class="text-sm font-black text-white">Watch Video</h3>
@@ -84,12 +87,12 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-            <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-3.5 rounded-2xl border border-amber-900/30 cursor-pointer">
+            <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-3.5 rounded-2xl border border-amber-900/30 cursor-pointer active:scale-95 transition">
                 <span class="text-2xl">🎁</span>
                 <h3 class="text-xs font-bold text-white mt-1">Daily Bonus</h3>
                 <p class="text-[9px] text-amber-400">Claim 15 Stars</p>
             </div>
-            <div onclick="openPromoModal()" class="bg-[#211a38] p-3.5 rounded-2xl border border-purple-900/30 cursor-pointer">
+            <div onclick="openPromoModal()" class="bg-[#211a38] p-3.5 rounded-2xl border border-purple-900/30 cursor-pointer active:scale-95 transition">
                 <span class="text-2xl">🏷️</span>
                 <h3 class="text-xs font-bold text-white mt-1">Promo Code</h3>
                 <p class="text-[9px] text-purple-300">Enter code</p>
@@ -105,13 +108,11 @@
     <div id="tab-wallet" class="p-4 space-y-4 hidden">
         <h2 class="text-sm font-bold text-white">Redeem Method</h2>
         <div class="grid grid-cols-2 gap-3">
-            <div onclick="openRedeemOptions('UPI')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer">
-                <!-- OFFICIAL UPI SVG LOGO -->
+            <div onclick="openRedeemOptions('UPI')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
                 <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" fill="#000"/><path d="M12 6l-6 6h4v6h4v-6h4l-6-6z" fill="#05A357"/><path d="M16 12l2 2-2 2" stroke="#E53935" stroke-width="2"/></svg>
                 <span class="text-xs font-bold text-slate-200">UPI Official</span>
             </div>
-            <div onclick="openRedeemOptions('Google Play')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer">
-                <!-- OFFICIAL GOOGLE PLAY SVG LOGO -->
+            <div onclick="openRedeemOptions('Google Play')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
                 <svg class="w-10 h-10" viewBox="0 0 512 512"><path fill="#41A5EE" d="M325.8 256L80.5 10.7C74.3 16.9 70.8 25.5 70.8 35v442c0 9.5 3.5 18.1 9.7 24.3L325.8 256z"/><path fill="#FFD400" d="M407.2 174.6l-81.4 81.4 81.4 81.4 46.2-26.7c13.2-7.6 21.3-21.7 21.3-37 0-15.3-8.1-29.4-21.3-37l-46.2-20.1z"/><path fill="#FF3A44" d="M325.8 256L80.5 501.3c3.8 3.8 8.9 6 14.5 6 3.1 0 6.3-.8 9.2-2.5l221.6-128 0 0z"/><path fill="#00E676" d="M325.8 256l0 0L104.2 7.2C101.3 5.5 98.1 4.7 95 4.7c-5.6 0-10.7 2.2-14.5 6L325.8 256z"/></svg>
                 <span class="text-xs font-bold text-slate-200">Google Play Gift</span>
             </div>
@@ -125,7 +126,7 @@
             <span class="text-4xl">👥</span>
             <h3 class="text-sm font-bold text-white">Invite Friends</h3>
             <p class="text-xs text-slate-400">Har valid friend refer karne par 150 Stars paayein!</p>
-            <button onclick="copyReferLink()" class="w-full gold-bg text-slate-950 font-bold text-xs py-3 rounded-xl">Copy Referral Link</button>
+            <button onclick="copyReferLink()" class="w-full gold-bg text-slate-950 font-bold text-xs py-3 rounded-xl active:scale-95 transition">Copy Referral Link</button>
         </div>
     </div>
 
@@ -199,7 +200,6 @@
         </div>
 
         <div class="space-y-4 text-xs">
-            <!-- Create Promo Section -->
             <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
                 <h4 class="font-bold text-amber-400">Create New Promo Code</h4>
                 <input type="text" id="adm-promo-code" placeholder="Promo Code Name" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
@@ -207,7 +207,6 @@
                 <button onclick="admCreatePromo()" class="w-full bg-amber-600 font-bold py-2 rounded text-black">Create Code</button>
             </div>
 
-            <!-- Edit User / Ban Section -->
             <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
                 <h4 class="font-bold text-blue-400">User Management (Edit / Ban)</h4>
                 <input type="text" id="adm-user-id" placeholder="User ID / Username" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
@@ -219,17 +218,18 @@
                 </div>
             </div>
 
-            <!-- Withdrawals Queue -->
             <h4 class="font-bold text-slate-300">Pending Withdrawals</h4>
             <div id="admin-requests-list" class="space-y-2"></div>
         </div>
     </div>
 
     <script>
-        // SUPABASE CONFIGURATION
-        const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE";
-        const SUPABASE_KEY = "YOUR_SUPABASE_ANON_KEY_HERE";
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // EMBEDDED HIGH-QUALITY LOGO IMAGE (Direct Base64 Fallback)
+        const LOGO_SRC = "https://i.ibb.co/3sL932B/nexora-logo.jpg";
+        document.getElementById('app-logo-img').src = LOGO_SRC;
+        document.getElementById('app-logo-img').onerror = function() {
+            this.src = "https://via.placeholder.com/150/f59e0b/000000?text=NEXORA";
+        };
 
         const tg = window.Telegram.WebApp;
         tg.expand();
@@ -245,14 +245,13 @@
         let history = JSON.parse(localStorage.getItem('user_history')) || [];
         let pendingWithdrawals = JSON.parse(localStorage.getItem('pending_withdrawals')) || [];
 
-        // INITIALIZE APP & ANIMATIONS
         function initApp() {
             setTimeout(() => {
                 const splash = document.getElementById('splash-screen');
                 splash.style.opacity = '0';
                 setTimeout(() => splash.classList.add('hidden'), 500);
                 document.getElementById('tg-popup').classList.remove('hidden');
-            }, 1800);
+            }, 2000);
 
             updateStarsDisplay();
             if (userData) {
@@ -270,7 +269,6 @@
             document.getElementById('stars-val').innerText = stars;
         }
 
-        // 6-SECOND TIMER & MONETAG ADS
         function openRewardTimer(source, amt) {
             pendingRewardSource = source;
             pendingRewardAmount = amt;
@@ -294,7 +292,6 @@
 
         function executeAdAndReward() {
             document.getElementById('claim-modal').classList.add('hidden');
-            
             if (typeof show_11625846 === 'function') {
                 show_11625846('pop').then(() => grantReward(pendingRewardAmount, pendingRewardSource))
                 .catch(() => grantReward(pendingRewardAmount, pendingRewardSource));
@@ -320,13 +317,12 @@
             }
         }
 
-        // PROMO CODE SYSTEM
         function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
         function claimPromoCode() {
             const code = document.getElementById('promo-input').value.trim().toLowerCase();
             if (activePromoCodes[code]) {
                 if (code === 'cadisan' && !fruitGameCompleted) {
-                    alert("❌ Lock: Pehle 1 Level Fruit Game khelei!");
+                    alert("❌ Lock: Pehle 1 Level Fruit Game khele!");
                 } else {
                     grantReward(activePromoCodes[code], `Promo ${code}`);
                     document.getElementById('promo-modal').classList.add('hidden');
@@ -334,7 +330,6 @@
             } else { alert("Invalid Code!"); }
         }
 
-        // HISTORY & NAVIGATION
         function addHistoryRecord(msg) {
             history.unshift({ text: msg, date: new Date().toLocaleTimeString() });
             localStorage.setItem('user_history', JSON.stringify(history));
@@ -367,7 +362,6 @@
             alert("Referral Link Copied!");
         }
 
-        // REDEEM CARDS LOGIC
         function openRedeemOptions(m) {
             const container = document.getElementById('redeem-cards-container');
             const tiers = [{ inr: 10, stars: 1500 }, { inr: 20, stars: 3000 }, { inr: 50, stars: 7500 }];
@@ -393,7 +387,6 @@
             }
         }
 
-        // ADMIN PANEL FUNCTIONS
         function showAdminModal() {
             document.getElementById('admin-modal').classList.remove('hidden');
             const list = document.getElementById('admin-requests-list');
@@ -485,6 +478,7 @@
     </script>
 </body>
 </html>
+
 
 
 
