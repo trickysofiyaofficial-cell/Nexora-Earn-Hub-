@@ -1,4 +1,4 @@
-<!<!<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,8 +6,13 @@
     <title>Nexora Earn Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <!-- Monetag Rewarded Video Script -->
+    
+    <!-- SUPABASE official SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- MONETAG OFFICIAL ADS SDK (Set to Rewarded Video) -->
     <script src='//libtl.com/sdk.js' data-zone='11625846' data-sdk='show_11625846'></script>
+    
     <style>
         body { background-color: #0b0907; color: #ffffff; }
         .app-card { background: #16120e; border: 1px solid #282017; }
@@ -18,25 +23,14 @@
 </head>
 <body class="font-sans pb-24 select-none">
 
-    <!-- OPENING ANIMATION SPLASH SCREEN (EMBEDDED HD LOGO) -->
+    <!-- OPENING ANIMATION SPLASH SCREEN (HD LOGO) -->
     <div id="splash-screen" class="fixed inset-0 bg-[#0b0907] z-50 flex flex-col items-center justify-center transition-opacity duration-500">
         <div class="relative flex flex-col items-center">
             <div class="w-36 h-36 rounded-full overflow-hidden border-2 border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.3)] mb-4 animate-bounce">
                 <img id="app-logo-img" src="" alt="Nexora Logo" class="w-full h-full object-cover">
             </div>
             <h1 class="text-xl font-black text-amber-500 tracking-wider">NEXORA EARN HUB</h1>
-            <p class="text-xs text-slate-500 mt-2 font-medium">Loading your earnings...</p>
-        </div>
-    </div>
-
-    <!-- OFFICIAL TELEGRAM POPUP -->
-    <div id="tg-popup" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/40 shadow-2xl">
-            <div class="text-4xl">📢</div>
-            <h3 class="text-sm font-bold text-white">Join Official Channel</h3>
-            <p class="text-xs text-slate-400">Latest updates, daily codes, and payment proofs ke liye join karein!</p>
-            <a href="https://t.me/sofiya_app_maker" target="_blank" onclick="closeTgPopup()" class="block w-full gold-bg text-slate-950 font-black text-xs py-2.5 rounded-xl shadow-lg active:scale-95 transition">Join Telegram Now</a>
-            <button onclick="closeTgPopup()" class="text-[11px] text-slate-500 font-bold block mx-auto">Continue to App</button>
+            <p class="text-xs text-slate-500 mt-2 font-medium">Synchronizing DB...</p>
         </div>
     </div>
 
@@ -45,8 +39,8 @@
         <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/50 shadow-2xl">
             <div class="text-4xl">🎁</div>
             <h3 class="text-sm font-bold text-white">Reward Ready!</h3>
-            <p class="text-xs text-slate-400">Claim karne ke liye neeche button par click karein aur ad dekhein.</p>
-            <button id="claim-btn" onclick="executeAdAndReward()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl disabled:opacity-40 transition">
+            <p class="text-xs text-slate-400">Claim karne ke liye button par click karein aur ad poora dekhein.</p>
+            <button id="claim-btn" onclick="executeAdAndReward()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl disabled:opacity-40 transition tracking-tight">
                 Claim Reward (<span id="timer-val">6</span>s)
             </button>
         </div>
@@ -65,7 +59,7 @@
     </div>
 
     <!-- TAB 1: HOME -->
-    <div id="tab-home" class="p-4 space-y-4">
+    <div id="tab-home" class="p-4 space-y-4 home-content">
         <div>
             <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Play and Earn</h2>
             <div class="grid grid-cols-2 gap-3">
@@ -86,70 +80,61 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-            <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-3.5 rounded-2xl border border-amber-900/30 cursor-pointer active:scale-95 transition">
+        <div class="grid grid-cols-2 gap-3 bonuses-content">
+            <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-3.5 rounded-2xl border border-amber-900/30 cursor-pointer active:scale-95 transition flex items-center gap-2">
                 <span class="text-2xl">🎁</span>
-                <h3 class="text-xs font-bold text-white mt-1">Daily Bonus</h3>
-                <p class="text-[9px] text-amber-400">Claim 15 Stars</p>
+                <div>
+                    <h3 class="text-xs font-bold text-white mt-1">Daily Bonus</h3>
+                    <p class="text-[9px] text-amber-400">Claim 15 Stars</p>
+                </div>
             </div>
-            <div onclick="openPromoModal()" class="bg-[#211a38] p-3.5 rounded-2xl border border-purple-900/30 cursor-pointer active:scale-95 transition">
+            <div onclick="openPromoModal()" class="bg-[#211a38] p-3.5 rounded-2xl border border-purple-900/30 cursor-pointer active:scale-95 transition flex items-center gap-2">
                 <span class="text-2xl">🏷️</span>
-                <h3 class="text-xs font-bold text-white mt-1">Promo Code</h3>
-                <p class="text-[9px] text-purple-300">Enter code</p>
+                <div>
+                    <h3 class="text-xs font-bold text-white mt-1">Promo Code</h3>
+                    <p class="text-[9px] text-purple-300">Enter code</p>
+                </div>
             </div>
         </div>
 
-        <div id="admin-sec" class="hidden">
-            <button onclick="showAdminModal()" class="w-full bg-red-950 border border-red-700 text-red-400 font-bold text-xs py-3 rounded-2xl">⚙️ Open Admin Control Panel</button>
+        <div id="admin-sec" class="hidden pt-4">
+            <button onclick="showAdminModal()" class="w-full bg-red-950 border border-red-700 text-red-400 font-bold text-xs py-3 rounded-2xl">⚙️ Advanced Admin Panel</button>
         </div>
     </div>
 
     <!-- TAB 2: WALLET & REDEEM -->
-    <div id="tab-wallet" class="p-4 space-y-4 hidden">
+    <div id="tab-wallet" class="p-4 space-y-4 hidden wallet-content">
         <h2 class="text-sm font-bold text-white">Redeem Method</h2>
         <div class="grid grid-cols-2 gap-3">
             <div onclick="openRedeemOptions('UPI')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
-                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" fill="#000"/><path d="M12 6l-6 6h4v6h4v-6h4l-6-6z" fill="#05A357"/><path d="M16 12l2 2-2 2" stroke="#E53935" stroke-width="2"/></svg>
+                <span class="text-3xl">💸</span>
                 <span class="text-xs font-bold text-slate-200">UPI Official</span>
             </div>
             <div onclick="openRedeemOptions('Google Play')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
-                <svg class="w-10 h-10" viewBox="0 0 512 512"><path fill="#41A5EE" d="M325.8 256L80.5 10.7C74.3 16.9 70.8 25.5 70.8 35v442c0 9.5 3.5 18.1 9.7 24.3L325.8 256z"/><path fill="#FFD400" d="M407.2 174.6l-81.4 81.4 81.4 81.4 46.2-26.7c13.2-7.6 21.3-21.7 21.3-37 0-15.3-8.1-29.4-21.3-37l-46.2-20.1z"/><path fill="#FF3A44" d="M325.8 256L80.5 501.3c3.8 3.8 8.9 6 14.5 6 3.1 0 6.3-.8 9.2-2.5l221.6-128 0 0z"/><path fill="#00E676" d="M325.8 256l0 0L104.2 7.2C101.3 5.5 98.1 4.7 95 4.7c-5.6 0-10.7 2.2-14.5 6L325.8 256z"/></svg>
+                <span class="text-3xl">🎮</span>
                 <span class="text-xs font-bold text-slate-200">Google Play Gift</span>
             </div>
         </div>
         <div id="redeem-cards-container" class="grid grid-cols-2 gap-3 mt-4"></div>
     </div>
 
-    <!-- TAB 3: REFER & EARN -->
-    <div id="tab-refer" class="p-4 space-y-4 hidden">
+    <!-- TAB 3: REFER -->
+    <div id="tab-refer" class="p-4 space-y-4 hidden refer-content">
         <div class="app-card p-5 rounded-3xl text-center space-y-3">
             <span class="text-4xl">👥</span>
             <h3 class="text-sm font-bold text-white">Invite Friends</h3>
-            <p class="text-xs text-slate-400">Har valid friend refer karne par 150 Stars paayein!</p>
+            <p class="text-xs text-slate-400">Har friend ko refer karne par ₹1 (150 Stars) paayein!</p>
             <button onclick="copyReferLink()" class="w-full gold-bg text-slate-950 font-bold text-xs py-3 rounded-xl active:scale-95 transition">Copy Referral Link</button>
         </div>
     </div>
 
-    <!-- TAB 4: PROFILE & SUPPORT -->
-    <div id="tab-profile" class="p-4 space-y-3 hidden">
+    <!-- TAB 4: PROFILE & HISTORY -->
+    <div id="tab-profile" class="p-4 space-y-3 hidden profile-content">
         <div class="app-card p-4 rounded-2xl space-y-3">
-            <h3 class="text-xs font-bold text-slate-400 uppercase">Support & Help</h3>
-            <a href="https://t.me/sofiya_app_maker" target="_blank" class="flex justify-between items-center bg-slate-900 p-3 rounded-xl text-xs">
-                <span>💬 Telegram Support</span>
-                <span class="text-amber-500 font-bold">@sofiya_app_maker</span>
-            </a>
-            <div class="border-t border-slate-800 pt-3 space-y-2 text-xs text-slate-400">
-                <p>🔒 Privacy Policy</p>
-                <p>📜 Terms & Conditions</p>
+            <h3 class="text-xs font-bold text-slate-400 uppercase">Redeem History & Codes</h3>
+            <div id="history-list" class="space-y-3 text-xs">
+                <p class="text-xs text-slate-600 text-center py-6">Loading History from Supabase...</p>
             </div>
-        </div>
-    </div>
-
-    <!-- TAB 5: HISTORY -->
-    <div id="tab-history" class="p-4 space-y-3 hidden">
-        <h3 class="text-xs font-bold text-slate-400 uppercase">Redeem & Coin History</h3>
-        <div id="history-list" class="space-y-2">
-            <p class="text-xs text-slate-600 text-center py-6">No history available yet.</p>
         </div>
     </div>
 
@@ -165,9 +150,6 @@
             <span class="text-base">👥</span><span class="text-[9px] font-bold">Refer</span>
         </button>
         <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-600">
-            <span class="text-base">👤</span><span class="text-[9px] font-bold">Profile</span>
-        </button>
-        <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center gap-1 text-slate-600">
             <span class="text-base">📜</span><span class="text-[9px] font-bold">History</span>
         </button>
     </div>
@@ -187,44 +169,46 @@
         <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-3">
             <h3 class="text-sm font-bold text-white">Enter Promo Code</h3>
             <input type="text" id="promo-input" placeholder="Enter Code" class="w-full bg-[#0b0907] border border-slate-800 px-3 py-2.5 rounded-xl text-center text-xs text-white focus:outline-none">
-            <button onclick="claimPromoCode()" class="w-full gold-bg text-slate-950 font-bold text-xs py-2.5 rounded-xl">Claim Code</button>
+            <button onclick="claimPromoCode()" class="w-full gold-bg text-slate-950 font-bold text-xs py-2.5 rounded-xl active:scale-95 transition">Claim Reward</button>
             <button onclick="document.getElementById('promo-modal').classList.add('hidden')" class="text-[11px] text-slate-500 block mx-auto">Close</button>
         </div>
     </div>
 
-    <!-- FULL ADMIN DASHBOARD MODAL -->
+    <!-- FULL ADMIN PANEL MODAL (Supabase Based) -->
     <div id="admin-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex flex-col p-4 overflow-y-auto">
         <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
-            <h3 class="text-sm font-bold text-red-500">⚙️ Advanced Admin Panel</h3>
+            <h3 class="text-sm font-bold text-red-500">⚙️ Supabase Admin Panel</h3>
             <button onclick="document.getElementById('admin-modal').classList.add('hidden')" class="text-xs text-slate-400 font-bold">✕ Close</button>
         </div>
 
         <div class="space-y-4 text-xs">
+            <!-- 1. Stock Codes Manager -->
             <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
-                <h4 class="font-bold text-amber-400">Create New Promo Code</h4>
-                <input type="text" id="adm-promo-code" placeholder="Promo Code Name" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
-                <input type="number" id="adm-promo-reward" placeholder="Reward Stars" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
-                <button onclick="admCreatePromo()" class="w-full bg-amber-600 font-bold py-2 rounded text-black">Create Code</button>
+                <h4 class="font-bold text-blue-400">Add ₹10 Gift Codes to Stock</h4>
+                <input type="text" id="adm-stock-code" placeholder="Enter Gift Code (for auto-redeem)" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
+                <button onclick="admAddStockCode()" class="w-full bg-emerald-600 font-bold py-2 rounded text-white">Add Code to database</button>
             </div>
 
+            <!-- 2. Promo Code Manager -->
             <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
-                <h4 class="font-bold text-blue-400">User Management (Edit / Ban)</h4>
-                <input type="text" id="adm-user-id" placeholder="User ID / Username" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
-                <input type="number" id="adm-user-stars" placeholder="Set Stars Count" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
-                <div class="flex gap-2">
-                    <button onclick="admUpdateUserStars()" class="flex-1 bg-blue-600 font-bold py-2 rounded text-white">Update Stars</button>
-                    <button onclick="admToggleBan(true)" class="flex-1 bg-red-600 font-bold py-2 rounded text-white">Ban User</button>
-                    <button onclick="admToggleBan(false)" class="flex-1 bg-emerald-600 font-bold py-2 rounded text-white">Unban</button>
-                </div>
+                <h4 class="font-bold text-purple-400">Promo Code Generator</h4>
+                <input type="text" id="adm-promo-code" placeholder="Promo Code Name" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white mb-2">
+                <input type="number" id="adm-promo-reward" placeholder="Reward Stars" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white mb-2">
+                <button onclick="admCreatePromo()" class="w-full bg-purple-600 font-bold py-2 rounded text-white">Create Code</button>
             </div>
 
-            <h4 class="font-bold text-slate-300">Pending Withdrawals</h4>
-            <div id="admin-requests-list" class="space-y-2"></div>
+            <!-- 3. Withdrawals Queue (Manual Approvals) -->
+            <h4 class="font-bold text-slate-300">Pending Withdrawals Queue</h4>
+            <div id="admin-requests-list" class="space-y-2 flex-1"></div>
         </div>
     </div>
 
     <script>
-        // EMBEDDED HIGH-QUALITY LOGO IMAGE (Direct Base64 Fallback)
+        // Supabase Initialization
+        const SUPABASE_URL = "Https://memqmnfvgemokoiiwcnt.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_xF3l2GKs2Bh-VAHMfcAW5Q_agsL30yM";
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
         const LOGO_SRC = "https://i.ibb.co/3sL932B/nexora-logo.jpg";
         document.getElementById('app-logo-img').src = LOGO_SRC;
         document.getElementById('app-logo-img').onerror = function() {
@@ -236,44 +220,57 @@
 
         const ADMIN_CHAT_ID = "8654712728";
         const userData = tg.initDataUnsafe?.user;
+        const userId = userData ? String(userData.id) : "8654712728"; // Fallback to Admin for testing
 
-        let stars = parseInt(localStorage.getItem('user_stars')) || 0;
-        let fruitGameCompleted = localStorage.getItem('fruit_completed') === 'true';
+        let stars = 0;
+        let fruitGameCompleted = false;
         let pendingRewardSource = '';
         let pendingRewardAmount = 0;
-        let activePromoCodes = JSON.parse(localStorage.getItem('custom_promos')) || { 'cadisan': 100 };
-        let history = JSON.parse(localStorage.getItem('user_history')) || [];
-        let pendingWithdrawals = JSON.parse(localStorage.getItem('pending_withdrawals')) || [];
+        let adminBanned = false;
 
-        function initApp() {
+        async function initApp() {
             setTimeout(() => {
                 const splash = document.getElementById('splash-screen');
                 splash.style.opacity = '0';
                 setTimeout(() => splash.classList.add('hidden'), 500);
-                document.getElementById('tg-popup').classList.remove('hidden');
             }, 2000);
 
-            updateStarsDisplay();
             if (userData) {
                 document.getElementById('user-display').innerText = userData.first_name || userData.username;
-                if (String(userData.id) === ADMIN_CHAT_ID) {
+                if (userId === ADMIN_CHAT_ID) {
                     document.getElementById('admin-sec').classList.remove('hidden');
                 }
             }
+
+            await syncUserWithSupabase();
         }
 
-        function closeTgPopup() { document.getElementById('tg-popup').classList.add('hidden'); }
+        async function syncUserWithSupabase() {
+            try {
+                let { data: profile } = await _supabase.from('profiles').select('*').eq('telegram_id', userId).single();
+                if (profile) {
+                    if (profile.is_banned) { adminBanned = true; alert("❌ Your account is BANNED! Access revoked."); return; }
+                    stars = profile.stars || 0;
+                    fruitGameCompleted = profile.fruit_completed || false;
+                } else {
+                    await _supabase.from('profiles').insert([{ telegram_id: userId, username: userData?.first_name || "GuestUser", stars: 0 }]);
+                }
+            } catch(e) { console.log(e); }
+            updateStarsDisplay();
+        }
 
-        function updateStarsDisplay() {
-            localStorage.setItem('user_stars', stars);
+        async function updateStarsDisplay() {
+            if (adminBanned) return;
             document.getElementById('stars-val').innerText = stars;
+            await _supabase.from('profiles').update({ stars: stars, fruit_completed: fruitGameCompleted }).eq('telegram_id', userId);
         }
 
+        // Ads Trigger Logic
         function openRewardTimer(source, amt) {
+            if (adminBanned) return;
             pendingRewardSource = source;
             pendingRewardAmount = amt;
             document.getElementById('claim-modal').classList.remove('hidden');
-            
             let btn = document.getElementById('claim-btn');
             btn.disabled = true;
             let count = 6;
@@ -301,133 +298,188 @@
         }
 
         function grantReward(amt, src) {
+            if (adminBanned) return;
             stars += amt;
             updateStarsDisplay();
-            addHistoryRecord(`Earned +${amt} Stars via ${src}`);
-            alert(`🎉 Success! +${amt} Stars added!`);
+            alert(`🎉 Success! +${amt} Stars added via ${src}!`);
         }
 
         function claimDailyBonus() {
+            if (adminBanned) return;
             const today = new Date().toDateString();
             if (localStorage.getItem('last_bonus') === today) {
-                alert("Daily Bonus claimed for today!");
+                alert("Daily Bonus pehle se claimed hai!");
             } else {
                 localStorage.setItem('last_bonus', today);
                 openRewardTimer('Daily Bonus', 15);
             }
         }
 
-        function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
-        function claimPromoCode() {
-            const code = document.getElementById('promo-input').value.trim().toLowerCase();
-            if (activePromoCodes[code]) {
-                if (code === 'cadisan' && !fruitGameCompleted) {
-                    alert("❌ Lock: Pehle 1 Level Fruit Game khele!");
+        // Promo Code
+        function openPromoModal() { if (!adminBanned) document.getElementById('promo-modal').classList.remove('hidden'); }
+        async function claimPromoCode() {
+            const codeInput = document.getElementById('promo-input').value.trim().toLowerCase();
+            let { data } = await _supabase.from('promo_codes').select('*').eq('code', codeInput).single();
+            if (data) {
+                if (codeInput === 'cadisan' && !fruitGameCompleted) {
+                    alert("❌ Lock: Pehle 1 Level Fruit Game complete karein!");
                 } else {
-                    grantReward(activePromoCodes[code], `Promo ${code}`);
+                    grantReward(data.reward, `Promo (${codeInput})`);
                     document.getElementById('promo-modal').classList.add('hidden');
                 }
-            } else { alert("Invalid Code!"); }
+            } else { alert("❌ Invalid Code!"); }
         }
 
-        function addHistoryRecord(msg) {
-            history.unshift({ text: msg, date: new Date().toLocaleTimeString() });
-            localStorage.setItem('user_history', JSON.stringify(history));
-            renderHistory();
-        }
-
-        function renderHistory() {
+        // History
+        async function renderHistory() {
             const el = document.getElementById('history-list');
-            if (history.length === 0) return;
-            el.innerHTML = history.map(h => `
-                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 flex justify-between text-xs">
-                    <span>${h.text}</span><span class="text-slate-500">${h.date}</span>
+            let { data } = await _supabase.from('withdrawals').select('*').eq('telegram_id', userId).order('created_at', { ascending: false });
+            if (!data || data.length === 0) {
+                el.innerHTML = `<p class="text-xs text-slate-600 text-center py-6">No redeem history found.</p>`;
+                return;
+            }
+            el.innerHTML = data.map(h => `
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-white">${h.method} - ₹${h.amount}</span>
+                        <span class="${h.status === 'approved' ? 'text-emerald-400' : 'text-amber-400'} font-bold uppercase">${h.status}</span>
+                    </div>
+                    ${h.code ? `
+                        <div class="bg-slate-950 p-2 rounded border border-amber-500/30 flex justify-between items-center">
+                            <span class="font-mono font-bold text-amber-400 select-all">${h.code}</span>
+                            <button onclick="copyToClipboard('${h.code}')" class="gold-bg text-black font-bold text-[10px] px-2 py-1 rounded">Copy Code</button>
+                        </div>
+                    ` : ''}
                 </div>
             `).join('');
         }
 
+        function copyToClipboard(txt) { navigator.clipboard.writeText(txt); alert("✅ Code Copied!"); }
+
         function switchTab(t) {
-            ['home', 'wallet', 'refer', 'profile', 'history'].forEach(tab => {
+            ['home', 'wallet', 'refer', 'profile'].forEach(tab => {
                 document.getElementById(`tab-${tab}`).classList.add('hidden');
                 document.getElementById(`nav-${tab}`).className = "flex flex-col items-center gap-1 text-slate-600";
             });
             document.getElementById(`tab-${t}`).classList.remove('hidden');
             document.getElementById(`nav-${t}`).className = "flex flex-col items-center gap-1 text-amber-500";
-            if (t === 'history') renderHistory();
+            if (t === 'profile') renderHistory();
         }
 
+        // Referral Link
         function copyReferLink() {
-            const uid = userData ? userData.id : '8654712728';
-            navigator.clipboard.writeText(`https://t.me/NexoraEarnHub_bot?start=${uid}`);
-            alert("Referral Link Copied!");
+            const refLink = `https://t.me/NexoraEarnHub_bot?start=${userId}`;
+            navigator.clipboard.writeText(refLink);
+            alert("Referral Link Copied:\n" + refLink);
         }
 
+        // REDEEM CARDS SETUP
         function openRedeemOptions(m) {
             const container = document.getElementById('redeem-cards-container');
-            const tiers = [{ inr: 10, stars: 1500 }, { inr: 20, stars: 3000 }, { inr: 50, stars: 7500 }];
+            const tiers = [{ inr: 10, stars: 1500 }, { inr: 20, stars: 3000 }];
             container.innerHTML = tiers.map(t => `
                 <div class="app-card p-4 rounded-2xl text-center space-y-2 border border-slate-800">
-                    <h4 class="text-sm font-black">₹${t.inr} (${m})</h4>
-                    <p class="text-[10px] text-amber-400">⭐ ${t.stars} stars</p>
-                    <button onclick="requestRedeem('${m}', ${t.inr}, ${t.stars})" class="w-full gold-bg text-slate-950 font-bold text-[10px] py-1.5 rounded-lg">REDEEM</button>
+                    <h4 class="text-sm font-black text-white">₹${t.inr} (${m})</h4>
+                    <p class="text-[10px] text-amber-400 font-bold tracking-tight">⭐ ${t.stars} stars</p>
+                    <button onclick="processAutoRedeem('${m}', ${t.inr}, ${t.stars})" class="w-full gold-bg text-slate-950 font-bold text-[10px] py-1.5 rounded-lg active:scale-95 transition">REDEEM</button>
                 </div>
             `).join('');
         }
 
-        function requestRedeem(m, inr, reqStars) {
-            if (stars < reqStars) { alert("Insufficient Stars!"); return; }
-            let detail = prompt(`Enter ${m === 'UPI' ? 'UPI ID' : 'Google Play Mobile Number'}:`);
+        // AUTO REDEEM SYSTEM CORE LOGIC
+        async function processAutoRedeem(m, inr, reqStars) {
+            if (adminBanned) return;
+            if (stars < reqStars) { alert("❌ Insufficient Stars Balance!"); return; }
+            let detail = prompt(`Enter ${m === 'UPI' ? 'UPI ID' : 'Mobile Number'} for ₹${inr}:`);
             if (detail) {
+                // Deduct Balance
                 stars -= reqStars;
-                updateStarsDisplay();
-                pendingWithdrawals.push({ user: userData?.first_name || "User", method: m, amount: inr, details: detail });
-                localStorage.setItem('pending_withdrawals', JSON.stringify(pendingWithdrawals));
-                addHistoryRecord(`Redeem Requested: ₹${inr} (${m})`);
-                alert("Withdrawal Request Submitted!");
+                await updateStarsDisplay();
+
+                let assignedCode = null;
+                let finalStatus = 'pending';
+
+                // CHECK AUTO CODE STOCK
+                if (inr === 10) {
+                    let { data: stockCode } = await _supabase.from('stock_codes').select('*').eq('value', '10').limit(1).single();
+                    if (stockCode) {
+                        assignedCode = stockCode.code;
+                        finalStatus = 'approved';
+                        // Remove from database instantly to prevent duplicate use
+                        await _supabase.from('stock_codes').delete().eq('id', stockCode.id);
+                    }
+                }
+
+                // SAVE REQUEST TO SUPABASE
+                await _supabase.from('withdrawals').insert([{
+                    telegram_id: userId,
+                    username: userData?.first_name || "GuestUser",
+                    method: m,
+                    amount: inr,
+                    details: detail,
+                    status: finalStatus,
+                    code: assignedCode ? assignedCode : null
+                }]);
+
+                if (assignedCode) {
+                    alert(`✅ Instant Success!\n₹10 Redeem Approved Instantly via Auto-Code System!\nYour Code: ${assignedCode}\nAap profile/history section me check kar sakte hain.`);
+                } else {
+                    alert("✅ Request Submitted to Admin! Auto-code stock not available, pending manual approval.");
+                }
             }
         }
 
-        function showAdminModal() {
+        // ADMIN PANEL
+        async function showAdminModal() {
             document.getElementById('admin-modal').classList.remove('hidden');
+            let { data: requests } = await _supabase.from('withdrawals').select('*').eq('status', 'pending').order('created_at', { ascending: false });
             const list = document.getElementById('admin-requests-list');
-            list.innerHTML = pendingWithdrawals.map((r, i) => `
-                <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-1">
-                    <p class="text-amber-400 font-bold">${r.user} - ₹${r.amount} (${r.method})</p>
-                    <p class="text-slate-400 break-all">${r.details}</p>
+            list.innerHTML = (requests || []).map(r => `
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-2 text-xs">
+                    <div class="flex justify-between items-center text-red-300 font-bold">
+                        <span>${r.username}</span><span>₹${r.amount} (${r.method})</span>
+                    </div>
+                    <p class="text-slate-400 break-all select-all">${r.details}</p>
                     <div class="flex gap-2">
-                        <button onclick="admApprove(${i})" class="bg-emerald-600 text-white px-2 py-1 rounded">Approve & Send Code</button>
-                        <button onclick="admReject(${i})" class="bg-rose-600 text-white px-2 py-1 rounded">Reject</button>
+                        <button onclick="admManualApprove('${r.id}')" class="flex-1 bg-emerald-600 text-white font-bold py-1 rounded text-[10px]">Approve with Code</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function admCreatePromo() {
-            let code = document.getElementById('adm-promo-code').value.trim().toLowerCase();
-            let amt = parseInt(document.getElementById('adm-promo-reward').value);
-            if (code && amt) {
-                activePromoCodes[code] = amt;
-                localStorage.setItem('custom_promos', JSON.stringify(activePromoCodes));
-                alert(`Promo Code ${code} created for ${amt} stars!`);
+        async function admManualApprove(requestId) {
+            let giftCode = prompt("Enter Google Play / Redeem Code for User History:");
+            if (giftCode) {
+                await _supabase.from('withdrawals').update({ status: 'approved', code: giftCode }).eq('id', requestId);
+                showAdminModal();
+                alert("✅ Withdrawal Approved Successfully!");
             }
         }
 
-        function admUpdateUserStars() {
-            let val = parseInt(document.getElementById('adm-user-stars').value);
-            if (!isNaN(val)) { stars = val; updateStarsDisplay(); alert("Stars Updated!"); }
+        async function admAddStockCode() {
+            let code = document.getElementById('adm-stock-code').value.trim();
+            if (code) {
+                await _supabase.from('stock_codes').insert([{ code: code, value: '10' }]);
+                alert("✅ ₹10 Gift Code Added to Auto-Stock Database!");
+                document.getElementById('adm-stock-code').value = "";
+            }
         }
 
-        function admToggleBan(status) { alert(`User ${status ? 'Banned' : 'Unbanned'} Successfully!`); }
-        function admApprove(i) {
-            let code = prompt("Enter Google Play Code or Reference ID:");
-            if (code) { pendingWithdrawals.splice(i, 1); localStorage.setItem('pending_withdrawals', JSON.stringify(pendingWithdrawals)); showAdminModal(); }
+        async function admCreatePromo() {
+            let code = document.getElementById('adm-promo-code').value.trim().toLowerCase();
+            let amt = parseInt(document.getElementById('adm-promo-reward').value);
+            if (code && amt) {
+                await _supabase.from('promo_codes').insert([{ code: code, reward: amt }]);
+                alert(`✅ Promo "${code}" for ${amt} stars created in Supabase!`);
+                document.getElementById('adm-promo-code').value = "";
+                document.getElementById('adm-promo-reward').value = "";
+            }
         }
-        function admReject(i) { pendingWithdrawals.splice(i, 1); localStorage.setItem('pending_withdrawals', JSON.stringify(pendingWithdrawals)); showAdminModal(); }
 
-        // CANVAS FRUIT GAME ENGINE
+        // GAME LOGIC
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        let gameInterval, fruitTimer, currentLvl = 1, gameScore = 0, targetScore = 80;
+        let gameInterval, fruitTimer, gameScore = 0, targetScore = 80;
         let basket = { x: 110, y: 340, w: 80, h: 18 }, fruits = [];
 
         function startFruitGame() {
@@ -461,8 +513,7 @@
                     if (gameScore >= targetScore) {
                         closeGameModal();
                         fruitGameCompleted = true;
-                        localStorage.setItem('fruit_completed', 'true');
-                        openRewardTimer(`Fruit Game Level ${currentLvl}`, 12);
+                        openRewardTimer(`Fruit Game`, 12);
                     }
                 }
             });
@@ -478,6 +529,7 @@
     </script>
 </body>
 </html>
+>
 
 
 
