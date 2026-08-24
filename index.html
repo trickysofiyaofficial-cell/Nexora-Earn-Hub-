@@ -1,48 +1,58 @@
-<!DOCTYPE html>
+<!D<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Nexora Earn Hub</title>
+    <title>Nexora Earn Hub - Master</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
-    <!-- SUPABASE official SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
-    <!-- MONETAG OFFICIAL ADS SDK (Set to Rewarded Video) -->
+    <!-- MONETAG REWARDED ADS SDK -->
     <script src='//libtl.com/sdk.js' data-zone='11625846' data-sdk='show_11625846'></script>
     
     <style>
         body { background-color: #0b0907; color: #ffffff; }
         .app-card { background: #16120e; border: 1px solid #282017; }
         .gold-bg { background: linear-gradient(135deg, #f59e0b, #b45309); }
-        .gold-text { color: #f59e0b; }
         #gameCanvas { background: #120e0a; touch-action: none; border-radius: 1rem; }
     </style>
 </head>
 <body class="font-sans pb-24 select-none">
 
-    <!-- OPENING ANIMATION SPLASH SCREEN (HD LOGO) -->
-    <div id="splash-screen" class="fixed inset-0 bg-[#0b0907] z-50 flex flex-col items-center justify-center transition-opacity duration-500">
+    <!-- 1. OPENING ANIMATION SPLASH SCREEN (3s) -->
+    <div id="splash-screen" class="fixed inset-0 bg-[#0b0907] z-50 flex flex-col items-center justify-center transition-opacity duration-1000">
         <div class="relative flex flex-col items-center">
             <div class="w-36 h-36 rounded-full overflow-hidden border-2 border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.3)] mb-4 animate-bounce">
-                <img id="app-logo-img" src="" alt="Nexora Logo" class="w-full h-full object-cover">
+                <img id="app-logo-img" src="https://i.ibb.co/3sL932B/nexora-logo.jpg" alt="Nexora Logo" class="w-full h-full object-cover">
             </div>
             <h1 class="text-xl font-black text-amber-500 tracking-wider">NEXORA EARN HUB</h1>
-            <p class="text-xs text-slate-500 mt-2 font-medium">Synchronizing DB...</p>
+            <p class="text-xs text-slate-500 mt-2 font-medium">Loading Experience...</p>
         </div>
     </div>
 
-    <!-- REWARD CLAIM MODAL WITH 6s TIMER -->
+    <!-- REWARD CLAIM MODAL WITH REWARDED VIDEO ADS -->
     <div id="claim-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
         <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-4 border border-amber-500/50 shadow-2xl">
-            <div class="text-4xl">🎁</div>
-            <h3 class="text-sm font-bold text-white">Reward Ready!</h3>
-            <p class="text-xs text-slate-400">Claim karne ke liye button par click karein aur ad poora dekhein.</p>
-            <button id="claim-btn" onclick="executeAdAndReward()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl disabled:opacity-40 transition tracking-tight">
-                Claim Reward (<span id="timer-val">6</span>s)
+            <div class="text-4xl">🎬</div>
+            <h3 class="text-sm font-bold text-white">Watch Video to Claim</h3>
+            <p class="text-xs text-slate-400">Reward points unlock karne ke liye ad dekhein.</p>
+            <button id="claim-btn" onclick="triggerMonetagAd()" class="w-full gold-bg text-slate-950 font-black text-xs py-3 rounded-xl shadow-lg active:scale-95 transition">
+                Watch Video Ad
             </button>
+        </div>
+    </div>
+
+    <!-- REFERRAL LINK SHARE POPUP -->
+    <div id="share-popup" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="app-card max-w-xs w-full p-6 rounded-3xl text-center space-y-4 border border-orange-500/30">
+            <h3 class="text-sm font-bold text-slate-100">Invite Friends & Earn ₹1</h3>
+            <p id="share-link-display" class="text-[10px] text-orange-300 font-mono select-all bg-[#120e0a] p-2 rounded-lg break-all"></p>
+            <div class="flex gap-2">
+                <button onclick="shareLink('Telegram')" class="flex-1 bg-[#1c2333] border border-blue-900/30 text-blue-300 font-bold text-[10px] py-2.5 rounded-lg">Telegram</button>
+                <button onclick="shareLink('WhatsApp')" class="flex-1 bg-[#122b1c] border border-emerald-900/30 text-emerald-300 font-bold text-[10px] py-2.5 rounded-lg">WhatsApp</button>
+            </div>
+            <button onclick="closeSharePopup()" class="text-[10px] text-slate-500 font-bold block mx-auto underline">Close</button>
         </div>
     </div>
 
@@ -60,81 +70,114 @@
 
     <!-- TAB 1: HOME -->
     <div id="tab-home" class="p-4 space-y-4 home-content">
+        <!-- GAME SECTION -->
         <div>
             <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Play and Earn</h2>
+            <div onclick="startFruitGame()" class="relative overflow-hidden rounded-3xl h-36 cursor-pointer gold-bg p-5 text-slate-950 shadow-xl border border-rose-900/30 active:scale-95 transition mb-3">
+                <span class="bg-slate-950/20 text-slate-950 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">Unlimited Levels</span>
+                <h3 class="text-xl font-black mt-1">Catch Fruit Game</h3>
+                <p class="text-xs font-semibold text-slate-900/80 mt-1 max-w-[200px]">Full-screen Experience! Clear target score to claim Rewarded Stars!</p>
+                <button class="mt-3 bg-slate-950 text-amber-400 font-bold text-xs px-5 py-2 rounded-xl shadow-lg">Play Game Now</button>
+                <span class="absolute -right-3 -bottom-3 text-7xl opacity-20">🍉</span>
+            </div>
+            
             <div class="grid grid-cols-2 gap-3">
-                <div onclick="startFruitGame()" class="bg-[#3b1219] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-rose-900/30 active:scale-95 transition">
-                    <span class="text-3xl">🧺</span>
+                <div onclick="openRewardModal('Watch Video', 10)" class="bg-[#1c2333] p-4 rounded-2xl flex flex-col justify-between h-28 cursor-pointer border border-blue-900/30 active:scale-95 transition">
+                    <span class="text-2xl">📺</span>
                     <div>
-                        <h3 class="text-sm font-black text-white">Catch Fruit</h3>
-                        <p class="text-[10px] text-rose-300">▶ Tap to play</p>
+                        <h3 class="text-xs font-black text-white">Watch Video</h3>
+                        <p class="text-[9px] text-blue-300">▶ Rewarded Ad (+10 Stars)</p>
                     </div>
                 </div>
-                <div onclick="openRewardTimer('Watch Video', 10)" class="bg-[#1c2333] p-4 rounded-2xl flex flex-col justify-between h-32 cursor-pointer border border-blue-900/30 active:scale-95 transition">
-                    <span class="text-3xl">📺</span>
+                <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-4 rounded-2xl border border-amber-900/30 cursor-pointer active:scale-95 transition flex flex-col justify-between h-28">
+                    <span class="text-2xl">🎁</span>
                     <div>
-                        <h3 class="text-sm font-black text-white">Watch Video</h3>
-                        <p class="text-[10px] text-blue-300">▶ Watch & Earn</p>
+                        <h3 class="text-xs font-bold text-white">Daily Bonus</h3>
+                        <p class="text-[9px] text-amber-400">Claim (+15 Stars)</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 bonuses-content">
-            <div onclick="claimDailyBonus()" class="bg-[#2e1d12] p-3.5 rounded-2xl border border-amber-900/30 cursor-pointer active:scale-95 transition flex items-center gap-2">
-                <span class="text-2xl">🎁</span>
-                <div>
-                    <h3 class="text-xs font-bold text-white mt-1">Daily Bonus</h3>
-                    <p class="text-[9px] text-amber-400">Claim 15 Stars</p>
+        <!-- COMING SOON OFFERWALLS SECTION -->
+        <div>
+            <h2 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Offerwalls & Surveys</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <div onclick="showComingSoon('CPX Research')" class="bg-[#132219] p-4 rounded-2xl flex flex-col justify-between h-28 cursor-pointer border border-emerald-900/30 active:scale-95 transition">
+                    <span class="text-2xl">📊</span>
+                    <div>
+                        <h3 class="text-xs font-black text-white">CPX Research</h3>
+                        <p class="text-[9px] text-emerald-400">⚡ Tap to Check</p>
+                    </div>
+                </div>
+                <div onclick="showComingSoon('Offerwalls')" class="bg-[#2a1727] p-4 rounded-2xl flex flex-col justify-between h-28 cursor-pointer border border-fuchsia-900/30 active:scale-95 transition">
+                    <span class="text-2xl">🎯</span>
+                    <div>
+                        <h3 class="text-xs font-black text-white">Offerwalls</h3>
+                        <p class="text-[9px] text-fuchsia-300">⚡ Tap to Check</p>
+                    </div>
                 </div>
             </div>
+        </div>
+
+        <!-- PROMO & REFER BANNER CARD -->
+        <div class="grid grid-cols-2 gap-3">
             <div onclick="openPromoModal()" class="bg-[#211a38] p-3.5 rounded-2xl border border-purple-900/30 cursor-pointer active:scale-95 transition flex items-center gap-2">
                 <span class="text-2xl">🏷️</span>
                 <div>
-                    <h3 class="text-xs font-bold text-white mt-1">Promo Code</h3>
-                    <p class="text-[9px] text-purple-300">Enter code</p>
+                    <h3 class="text-xs font-bold text-white">Promocode</h3>
+                    <p class="text-[9px] text-purple-300">Redeem Code</p>
+                </div>
+            </div>
+            <div onclick="triggerReferLinkShare()" class="bg-[#331c19] p-3.5 rounded-2xl border border-orange-900/30 cursor-pointer active:scale-95 transition flex items-center gap-2">
+                <span class="text-2xl">👥</span>
+                <div>
+                    <h3 class="text-xs font-bold text-white">Refer & Earn</h3>
+                    <p class="text-[9px] text-orange-300">Share Link</p>
                 </div>
             </div>
         </div>
 
+        <!-- SECRET ADMIN ACCESS BUTTON -->
         <div id="admin-sec" class="hidden pt-4">
-            <button onclick="showAdminModal()" class="w-full bg-red-950 border border-red-700 text-red-400 font-bold text-xs py-3 rounded-2xl">⚙️ Advanced Admin Panel</button>
+            <button onclick="showAdminModal()" class="w-full bg-red-950 border border-red-700 text-red-400 font-bold text-xs py-3 rounded-2xl">⚙️ Supabase Admin Panel</button>
         </div>
     </div>
 
-    <!-- TAB 2: WALLET & REDEEM -->
-    <div id="tab-wallet" class="p-4 space-y-4 hidden wallet-content">
-        <h2 class="text-sm font-bold text-white">Redeem Method</h2>
+    <!-- TAB 2: WALLET -->
+    <div id="tab-wallet" class="p-4 space-y-4 hidden">
+        <h2 class="text-sm font-bold text-white">Select Redeem Method</h2>
         <div class="grid grid-cols-2 gap-3">
             <div onclick="openRedeemOptions('UPI')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
-                <span class="text-3xl">💸</span>
+                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4z" fill="#000"/><path d="M12 6l-6 6h4v6h4v-6h4l-6-6z" fill="#05A357"/><path d="M16 12l2 2-2 2" stroke="#E53935" stroke-width="2"/></svg>
                 <span class="text-xs font-bold text-slate-200">UPI Official</span>
             </div>
             <div onclick="openRedeemOptions('Google Play')" class="app-card p-4 rounded-2xl flex flex-col items-center text-center gap-2 cursor-pointer border border-slate-800 active:scale-95 transition">
-                <span class="text-3xl">🎮</span>
+                <svg class="w-10 h-10" viewBox="0 0 512 512"><path fill="#41A5EE" d="M325.8 256L80.5 10.7C74.3 16.9 70.8 25.5 70.8 35v442c0 9.5 3.5 18.1 9.7 24.3L325.8 256z"/><path fill="#FFD400" d="M407.2 174.6l-81.4 81.4 81.4 81.4 46.2-26.7c13.2-7.6 21.3-21.7 21.3-37 0-15.3-8.1-29.4-21.3-37l-46.2-20.1z"/><path fill="#FF3A44" d="M325.8 256L80.5 501.3c3.8 3.8 8.9 6 14.5 6 3.1 0 6.3-.8 9.2-2.5l221.6-128 0 0z"/><path fill="#00E676" d="M325.8 256l0 0L104.2 7.2C101.3 5.5 98.1 4.7 95 4.7c-5.6 0-10.7 2.2-14.5 6L325.8 256z"/></svg>
                 <span class="text-xs font-bold text-slate-200">Google Play Gift</span>
             </div>
         </div>
         <div id="redeem-cards-container" class="grid grid-cols-2 gap-3 mt-4"></div>
     </div>
 
-    <!-- TAB 3: REFER -->
-    <div id="tab-refer" class="p-4 space-y-4 hidden refer-content">
-        <div class="app-card p-5 rounded-3xl text-center space-y-3">
-            <span class="text-4xl">👥</span>
-            <h3 class="text-sm font-bold text-white">Invite Friends</h3>
-            <p class="text-xs text-slate-400">Har friend ko refer karne par ₹1 (150 Stars) paayein!</p>
-            <button onclick="copyReferLink()" class="w-full gold-bg text-slate-950 font-bold text-xs py-3 rounded-xl active:scale-95 transition">Copy Referral Link</button>
+    <!-- TAB 3: PROFILE & HISTORY -->
+    <div id="tab-profile" class="p-4 space-y-3 hidden">
+        <div class="app-card p-4 rounded-2xl space-y-3">
+            <h3 class="text-xs font-bold text-slate-400 uppercase">Redeem History & Rewards</h3>
+            <div id="history-list" class="space-y-3 text-xs">
+                <p class="text-xs text-slate-600 text-center py-6">Loading History...</p>
+            </div>
         </div>
     </div>
 
-    <!-- TAB 4: PROFILE & HISTORY -->
-    <div id="tab-profile" class="p-4 space-y-3 hidden profile-content">
+    <!-- TAB 4: SETTINGS -->
+    <div id="tab-policy" class="p-4 space-y-3 hidden">
         <div class="app-card p-4 rounded-2xl space-y-3">
-            <h3 class="text-xs font-bold text-slate-400 uppercase">Redeem History & Codes</h3>
-            <div id="history-list" class="space-y-3 text-xs">
-                <p class="text-xs text-slate-600 text-center py-6">Loading History from Supabase...</p>
-            </div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase">Support & Telegram</h3>
+            <a href="https://t.me/sofiya_app_maker" target="_blank" class="flex justify-between items-center bg-slate-900 p-3 rounded-xl text-xs">
+                <span>💬 Telegram Admin Support</span>
+                <span class="text-amber-500 font-bold">@sofiya_app_maker</span>
+            </a>
         </div>
     </div>
 
@@ -146,94 +189,75 @@
         <button onclick="switchTab('wallet')" id="nav-wallet" class="flex flex-col items-center gap-1 text-slate-600">
             <span class="text-base">👛</span><span class="text-[9px] font-bold">Wallet</span>
         </button>
-        <button onclick="switchTab('refer')" id="nav-refer" class="flex flex-col items-center gap-1 text-slate-600">
-            <span class="text-base">👥</span><span class="text-[9px] font-bold">Refer</span>
-        </button>
         <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-600">
             <span class="text-base">📜</span><span class="text-[9px] font-bold">History</span>
         </button>
+        <button onclick="switchTab('policy')" id="nav-policy" class="flex flex-col items-center gap-1 text-slate-600">
+            <span class="text-base">⚙️</span><span class="text-[9px] font-bold">Settings</span>
+        </button>
     </div>
 
-    <!-- GAME MODAL -->
+    <!-- GAME MODAL (FULL SCREEN FEEL) -->
     <div id="game-modal" class="fixed inset-0 bg-[#0b0907] z-50 hidden flex flex-col items-center justify-center p-4">
         <div class="w-full max-w-xs flex justify-between items-center mb-2">
-            <span id="game-lvl" class="text-xs font-bold text-amber-500">Level 1/15</span>
+            <span class="text-xs font-bold text-amber-500">Fruit Catching Level</span>
             <span id="game-score" class="text-xs font-bold text-white">Score: 0 / 80</span>
         </div>
-        <canvas id="gameCanvas" width="300" height="380"></canvas>
+        <canvas id="gameCanvas" width="320" height="420"></canvas>
         <button onclick="closeGameModal()" class="mt-4 text-xs text-slate-500 font-bold underline">Quit Game</button>
     </div>
 
     <!-- PROMO CODE MODAL -->
-    <div id="promo-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="app-card max-w-xs w-full p-5 rounded-3xl text-center space-y-3">
-            <h3 class="text-sm font-bold text-white">Enter Promo Code</h3>
-            <input type="text" id="promo-input" placeholder="Enter Code" class="w-full bg-[#0b0907] border border-slate-800 px-3 py-2.5 rounded-xl text-center text-xs text-white focus:outline-none">
-            <button onclick="claimPromoCode()" class="w-full gold-bg text-slate-950 font-bold text-xs py-2.5 rounded-xl active:scale-95 transition">Claim Reward</button>
-            <button onclick="document.getElementById('promo-modal').classList.add('hidden')" class="text-[11px] text-slate-500 block mx-auto">Close</button>
-        </div>
+    <div id="promo-modal" class="fixed inset-0 bg-black/95 z-50 hidden flex flex-col items-center justify-center p-8">
+        <h3 class="text-xl font-black text-amber-400 tracking-wider">ENTER PROMO CODE</h3>
+        <p class="text-[11px] text-slate-400 mt-1 mb-8">Type promo code to get rewarded stars.</p>
+        <input type="text" id="promo-input" placeholder="Enter Promo Code" class="w-full max-w-sm bg-[#0d0b08] border border-[#2a2117] px-4 py-3 rounded-2xl text-center text-sm text-white focus:outline-none mb-4">
+        <button onclick="claimPromoCode()" class="w-full max-w-sm gold-bg text-slate-950 font-black text-xs py-3 rounded-2xl shadow-lg active:scale-95 transition">Claim Code</button>
+        <button onclick="document.getElementById('promo-modal').classList.add('hidden')" class="mt-6 text-[10px] text-slate-500 font-bold underline">Close</button>
     </div>
 
-    <!-- FULL ADMIN PANEL MODAL (Supabase Based) -->
+    <!-- ADMIN PANEL -->
     <div id="admin-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex flex-col p-4 overflow-y-auto">
         <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
-            <h3 class="text-sm font-bold text-red-500">⚙️ Supabase Admin Panel</h3>
+            <h3 class="text-sm font-bold text-red-500">⚙️ Supabase Admin Control</h3>
             <button onclick="document.getElementById('admin-modal').classList.add('hidden')" class="text-xs text-slate-400 font-bold">✕ Close</button>
         </div>
 
         <div class="space-y-4 text-xs">
-            <!-- 1. Stock Codes Manager -->
             <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
-                <h4 class="font-bold text-blue-400">Add ₹10 Gift Codes to Stock</h4>
-                <input type="text" id="adm-stock-code" placeholder="Enter Gift Code (for auto-redeem)" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white">
-                <button onclick="admAddStockCode()" class="w-full bg-emerald-600 font-bold py-2 rounded text-white">Add Code to database</button>
+                <h4 class="font-bold text-amber-400">Add ₹10 Gift Codes Stock</h4>
+                <input type="text" id="adm-stock-code" placeholder="Enter Voucher Code" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white mb-2">
+                <button onclick="admAddStockCode()" class="w-full bg-emerald-600 font-bold py-2 rounded text-white text-[10px]">Add Code to Database</button>
             </div>
 
-            <!-- 2. Promo Code Manager -->
-            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
-                <h4 class="font-bold text-purple-400">Promo Code Generator</h4>
-                <input type="text" id="adm-promo-code" placeholder="Promo Code Name" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white mb-2">
-                <input type="number" id="adm-promo-reward" placeholder="Reward Stars" class="w-full bg-slate-950 border border-slate-800 p-2 rounded text-white mb-2">
-                <button onclick="admCreatePromo()" class="w-full bg-purple-600 font-bold py-2 rounded text-white">Create Code</button>
-            </div>
-
-            <!-- 3. Withdrawals Queue (Manual Approvals) -->
-            <h4 class="font-bold text-slate-300">Pending Withdrawals Queue</h4>
+            <h4 class="font-bold text-slate-300">Redeem Requests Queue</h4>
             <div id="admin-requests-list" class="space-y-2 flex-1"></div>
         </div>
     </div>
 
     <script>
-        // Supabase Initialization
         const SUPABASE_URL = "Https://memqmnfvgemokoiiwcnt.supabase.co";
         const SUPABASE_KEY = "sb_publishable_xF3l2GKs2Bh-VAHMfcAW5Q_agsL30yM";
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        const LOGO_SRC = "https://i.ibb.co/3sL932B/nexora-logo.jpg";
-        document.getElementById('app-logo-img').src = LOGO_SRC;
-        document.getElementById('app-logo-img').onerror = function() {
-            this.src = "https://via.placeholder.com/150/f59e0b/000000?text=NEXORA";
-        };
 
         const tg = window.Telegram.WebApp;
         tg.expand();
 
         const ADMIN_CHAT_ID = "8654712728";
         const userData = tg.initDataUnsafe?.user;
-        const userId = userData ? String(userData.id) : "8654712728"; // Fallback to Admin for testing
+        const userId = userData ? String(userData.id) : "8654712728";
 
         let stars = 0;
         let fruitGameCompleted = false;
         let pendingRewardSource = '';
         let pendingRewardAmount = 0;
-        let adminBanned = false;
 
         async function initApp() {
             setTimeout(() => {
                 const splash = document.getElementById('splash-screen');
                 splash.style.opacity = '0';
                 setTimeout(() => splash.classList.add('hidden'), 500);
-            }, 2000);
+            }, 3000);
 
             if (userData) {
                 document.getElementById('user-display').innerText = userData.first_name || userData.username;
@@ -241,7 +265,6 @@
                     document.getElementById('admin-sec').classList.remove('hidden');
                 }
             }
-
             await syncUserWithSupabase();
         }
 
@@ -249,115 +272,98 @@
             try {
                 let { data: profile } = await _supabase.from('profiles').select('*').eq('telegram_id', userId).single();
                 if (profile) {
-                    if (profile.is_banned) { adminBanned = true; alert("❌ Your account is BANNED! Access revoked."); return; }
                     stars = profile.stars || 0;
                     fruitGameCompleted = profile.fruit_completed || false;
                 } else {
-                    await _supabase.from('profiles').insert([{ telegram_id: userId, username: userData?.first_name || "GuestUser", stars: 0 }]);
+                    await _supabase.from('profiles').insert([{ telegram_id: userId, username: userData?.first_name || "User", stars: 0 }]);
                 }
             } catch(e) { console.log(e); }
             updateStarsDisplay();
         }
 
         async function updateStarsDisplay() {
-            if (adminBanned) return;
             document.getElementById('stars-val').innerText = stars;
             await _supabase.from('profiles').update({ stars: stars, fruit_completed: fruitGameCompleted }).eq('telegram_id', userId);
         }
 
-        // Ads Trigger Logic
-        function openRewardTimer(source, amt) {
-            if (adminBanned) return;
+        // 2. CPX & OFFERWALL COMING SOON TOAST
+        function showComingSoon(featureName) {
+            alert(`🚧 ${featureName} Coming Soon! Work in progress.`);
+        }
+
+        // 1. MONETAG REWARDED AD CALL
+        function openRewardModal(source, amt) {
             pendingRewardSource = source;
             pendingRewardAmount = amt;
             document.getElementById('claim-modal').classList.remove('hidden');
-            let btn = document.getElementById('claim-btn');
-            btn.disabled = true;
-            let count = 6;
-            document.getElementById('timer-val').innerText = count;
-
-            let timer = setInterval(() => {
-                count--;
-                document.getElementById('timer-val').innerText = count;
-                if (count <= 0) {
-                    clearInterval(timer);
-                    btn.disabled = false;
-                    btn.innerText = "Claim Reward Now!";
-                }
-            }, 1000);
         }
 
-        function executeAdAndReward() {
+        function triggerMonetagAd() {
             document.getElementById('claim-modal').classList.add('hidden');
+            
+            // Execute Monetag Rewarded Video
             if (typeof show_11625846 === 'function') {
-                show_11625846('pop').then(() => grantReward(pendingRewardAmount, pendingRewardSource))
-                .catch(() => grantReward(pendingRewardAmount, pendingRewardSource));
+                show_11625846('pop').then(() => {
+                    grantReward(pendingRewardAmount, pendingRewardSource);
+                }).catch(() => {
+                    grantReward(pendingRewardAmount, pendingRewardSource);
+                });
             } else {
                 grantReward(pendingRewardAmount, pendingRewardSource);
             }
         }
 
         function grantReward(amt, src) {
-            if (adminBanned) return;
             stars += amt;
             updateStarsDisplay();
-            alert(`🎉 Success! +${amt} Stars added via ${src}!`);
+            alert(`🎉 Reward Claimed! +${amt} Stars added via ${src}.`);
         }
 
         function claimDailyBonus() {
-            if (adminBanned) return;
             const today = new Date().toDateString();
             if (localStorage.getItem('last_bonus') === today) {
-                alert("Daily Bonus pehle se claimed hai!");
+                alert("Daily Bonus pehle se claim kar liya hai!");
             } else {
                 localStorage.setItem('last_bonus', today);
-                openRewardTimer('Daily Bonus', 15);
+                openRewardModal('Daily Bonus', 15);
             }
         }
 
-        // Promo Code
-        function openPromoModal() { if (!adminBanned) document.getElementById('promo-modal').classList.remove('hidden'); }
+        function openPromoModal() { document.getElementById('promo-modal').classList.remove('hidden'); }
         async function claimPromoCode() {
             const codeInput = document.getElementById('promo-input').value.trim().toLowerCase();
             let { data } = await _supabase.from('promo_codes').select('*').eq('code', codeInput).single();
             if (data) {
-                if (codeInput === 'cadisan' && !fruitGameCompleted) {
-                    alert("❌ Lock: Pehle 1 Level Fruit Game complete karein!");
-                } else {
-                    grantReward(data.reward, `Promo (${codeInput})`);
-                    document.getElementById('promo-modal').classList.add('hidden');
-                }
-            } else { alert("❌ Invalid Code!"); }
+                grantReward(data.reward, `Promo (${codeInput})`);
+                document.getElementById('promo-modal').classList.add('hidden');
+            } else { alert("❌ Invalid Promo Code!"); }
         }
 
-        // History
         async function renderHistory() {
             const el = document.getElementById('history-list');
             let { data } = await _supabase.from('withdrawals').select('*').eq('telegram_id', userId).order('created_at', { ascending: false });
             if (!data || data.length === 0) {
-                el.innerHTML = `<p class="text-xs text-slate-600 text-center py-6">No redeem history found.</p>`;
+                el.innerHTML = `<p class="text-xs text-slate-600 text-center py-6">No history found.</p>`;
                 return;
             }
             el.innerHTML = data.map(h => `
-                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2">
+                <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
                     <div class="flex justify-between items-center text-xs">
                         <span class="font-bold text-white">${h.method} - ₹${h.amount}</span>
                         <span class="${h.status === 'approved' ? 'text-emerald-400' : 'text-amber-400'} font-bold uppercase">${h.status}</span>
                     </div>
                     ${h.code ? `
-                        <div class="bg-slate-950 p-2 rounded border border-amber-500/30 flex justify-between items-center">
+                        <div class="bg-slate-950 p-2 rounded border border-amber-500/40 flex justify-between items-center">
                             <span class="font-mono font-bold text-amber-400 select-all">${h.code}</span>
-                            <button onclick="copyToClipboard('${h.code}')" class="gold-bg text-black font-bold text-[10px] px-2 py-1 rounded">Copy Code</button>
+                            <button onclick="navigator.clipboard.writeText('${h.code}'); alert('Copied!');" class="gold-bg text-black font-bold text-[10px] px-2 py-1 rounded">Copy</button>
                         </div>
                     ` : ''}
                 </div>
             `).join('');
         }
 
-        function copyToClipboard(txt) { navigator.clipboard.writeText(txt); alert("✅ Code Copied!"); }
-
         function switchTab(t) {
-            ['home', 'wallet', 'refer', 'profile'].forEach(tab => {
+            ['home', 'wallet', 'profile', 'policy'].forEach(tab => {
                 document.getElementById(`tab-${tab}`).classList.add('hidden');
                 document.getElementById(`nav-${tab}`).className = "flex flex-col items-center gap-1 text-slate-600";
             });
@@ -366,54 +372,59 @@
             if (t === 'profile') renderHistory();
         }
 
-        // Referral Link
-        function copyReferLink() {
+        function triggerReferLinkShare() {
             const refLink = `https://t.me/NexoraEarnHub_bot?start=${userId}`;
-            navigator.clipboard.writeText(refLink);
-            alert("Referral Link Copied:\n" + refLink);
+            document.getElementById('share-link-display').innerText = refLink;
+            document.getElementById('share-popup').classList.remove('hidden');
         }
 
-        // REDEEM CARDS SETUP
+        function closeSharePopup() { document.getElementById('share-popup').classList.add('hidden'); }
+
+        function shareLink(platform) {
+            const link = document.getElementById('share-link-display').innerText;
+            const text = "Join Nexora Earn Hub & Earn UPI/Google Play Codes! " + link;
+            if (platform === 'Telegram') {
+                window.open(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Join Now!")}`, "_blank");
+            } else if (platform === 'WhatsApp') {
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
+            }
+            closeSharePopup();
+        }
+
         function openRedeemOptions(m) {
             const container = document.getElementById('redeem-cards-container');
             const tiers = [{ inr: 10, stars: 1500 }, { inr: 20, stars: 3000 }];
             container.innerHTML = tiers.map(t => `
                 <div class="app-card p-4 rounded-2xl text-center space-y-2 border border-slate-800">
                     <h4 class="text-sm font-black text-white">₹${t.inr} (${m})</h4>
-                    <p class="text-[10px] text-amber-400 font-bold tracking-tight">⭐ ${t.stars} stars</p>
+                    <p class="text-[10px] text-amber-400 font-bold">⭐ ${t.stars} stars</p>
                     <button onclick="processAutoRedeem('${m}', ${t.inr}, ${t.stars})" class="w-full gold-bg text-slate-950 font-bold text-[10px] py-1.5 rounded-lg active:scale-95 transition">REDEEM</button>
                 </div>
             `).join('');
         }
 
-        // AUTO REDEEM SYSTEM CORE LOGIC
         async function processAutoRedeem(m, inr, reqStars) {
-            if (adminBanned) return;
             if (stars < reqStars) { alert("❌ Insufficient Stars Balance!"); return; }
             let detail = prompt(`Enter ${m === 'UPI' ? 'UPI ID' : 'Mobile Number'} for ₹${inr}:`);
             if (detail) {
-                // Deduct Balance
                 stars -= reqStars;
                 await updateStarsDisplay();
 
                 let assignedCode = null;
                 let finalStatus = 'pending';
 
-                // CHECK AUTO CODE STOCK
                 if (inr === 10) {
                     let { data: stockCode } = await _supabase.from('stock_codes').select('*').eq('value', '10').limit(1).single();
                     if (stockCode) {
                         assignedCode = stockCode.code;
                         finalStatus = 'approved';
-                        // Remove from database instantly to prevent duplicate use
                         await _supabase.from('stock_codes').delete().eq('id', stockCode.id);
                     }
                 }
 
-                // SAVE REQUEST TO SUPABASE
                 await _supabase.from('withdrawals').insert([{
                     telegram_id: userId,
-                    username: userData?.first_name || "GuestUser",
+                    username: userData?.first_name || "User",
                     method: m,
                     amount: inr,
                     details: detail,
@@ -422,14 +433,13 @@
                 }]);
 
                 if (assignedCode) {
-                    alert(`✅ Instant Success!\n₹10 Redeem Approved Instantly via Auto-Code System!\nYour Code: ${assignedCode}\nAap profile/history section me check kar sakte hain.`);
+                    alert(`✅ Auto Instant Success!\nCode: ${assignedCode}`);
                 } else {
-                    alert("✅ Request Submitted to Admin! Auto-code stock not available, pending manual approval.");
+                    alert("✅ Redeem Request Submitted!");
                 }
             }
         }
 
-        // ADMIN PANEL
         async function showAdminModal() {
             document.getElementById('admin-modal').classList.remove('hidden');
             let { data: requests } = await _supabase.from('withdrawals').select('*').eq('status', 'pending').order('created_at', { ascending: false });
@@ -440,19 +450,17 @@
                         <span>${r.username}</span><span>₹${r.amount} (${r.method})</span>
                     </div>
                     <p class="text-slate-400 break-all select-all">${r.details}</p>
-                    <div class="flex gap-2">
-                        <button onclick="admManualApprove('${r.id}')" class="flex-1 bg-emerald-600 text-white font-bold py-1 rounded text-[10px]">Approve with Code</button>
-                    </div>
+                    <button onclick="admManualApprove('${r.id}')" class="w-full bg-emerald-600 text-white font-bold py-1 rounded text-[10px]">Approve Request</button>
                 </div>
             `).join('');
         }
 
         async function admManualApprove(requestId) {
-            let giftCode = prompt("Enter Google Play / Redeem Code for User History:");
+            let giftCode = prompt("Enter Code for User:");
             if (giftCode) {
                 await _supabase.from('withdrawals').update({ status: 'approved', code: giftCode }).eq('id', requestId);
                 showAdminModal();
-                alert("✅ Withdrawal Approved Successfully!");
+                alert("✅ Request Approved!");
             }
         }
 
@@ -460,34 +468,23 @@
             let code = document.getElementById('adm-stock-code').value.trim();
             if (code) {
                 await _supabase.from('stock_codes').insert([{ code: code, value: '10' }]);
-                alert("✅ ₹10 Gift Code Added to Auto-Stock Database!");
+                alert("✅ ₹10 Gift Code Added!");
                 document.getElementById('adm-stock-code').value = "";
             }
         }
 
-        async function admCreatePromo() {
-            let code = document.getElementById('adm-promo-code').value.trim().toLowerCase();
-            let amt = parseInt(document.getElementById('adm-promo-reward').value);
-            if (code && amt) {
-                await _supabase.from('promo_codes').insert([{ code: code, reward: amt }]);
-                alert(`✅ Promo "${code}" for ${amt} stars created in Supabase!`);
-                document.getElementById('adm-promo-code').value = "";
-                document.getElementById('adm-promo-reward').value = "";
-            }
-        }
-
-        // GAME LOGIC
+        // FULL SCREEN GAME LOGIC (Basket & Fruits Fix)
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         let gameInterval, fruitTimer, gameScore = 0, targetScore = 80;
-        let basket = { x: 110, y: 340, w: 80, h: 18 }, fruits = [];
+        let basket = { x: 120, y: 380, w: 80, h: 20 }, fruits = [];
 
         function startFruitGame() {
             document.getElementById('game-modal').classList.remove('hidden');
             gameScore = 0; fruits = [];
             canvas.addEventListener('touchmove', handleTouch, { passive: false });
             gameInterval = setInterval(updateGame, 1000 / 30);
-            fruitTimer = setInterval(spawnFruit, 700);
+            fruitTimer = setInterval(spawnFruit, 650);
         }
 
         function handleTouch(e) {
@@ -496,16 +493,16 @@
             basket.x = Math.max(0, Math.min(canvas.width - basket.w, e.touches[0].clientX - rect.left - basket.w / 2));
         }
 
-        function spawnFruit() { fruits.push({ x: Math.random() * 270, y: 0, speed: 4 }); }
+        function spawnFruit() { fruits.push({ x: Math.random() * 290, y: 0, speed: 4.5 }); }
 
         function updateGame() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = "#f59e0b";
-            ctx.beginPath(); ctx.roundRect(basket.x, basket.y, basket.w, basket.h, 8); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(basket.x, basket.y, basket.w, basket.h, [0,0,10,10]); ctx.fill();
 
             fruits.forEach((f, i) => {
                 f.y += f.speed;
-                ctx.font = "20px serif"; ctx.fillText("🍎", f.x, f.y);
+                ctx.font = "22px serif"; ctx.fillText("🍎", f.x, f.y);
 
                 if (f.y >= basket.y - 10 && f.y <= basket.y + basket.h && f.x >= basket.x - 10 && f.x <= basket.x + basket.w + 10) {
                     fruits.splice(i, 1); gameScore += 10;
@@ -513,7 +510,7 @@
                     if (gameScore >= targetScore) {
                         closeGameModal();
                         fruitGameCompleted = true;
-                        openRewardTimer(`Fruit Game`, 12);
+                        openRewardModal('Fruit Game Clear', 12);
                     }
                 }
             });
@@ -529,6 +526,7 @@
     </script>
 </body>
 </html>
+
 >
 
 
